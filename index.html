@@ -3,58 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Tukang Wi-Fi Komplek</title>
+<title>Tukang Wi-Fi Komplek 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,sans-serif;background:#14532d;color:#fff;padding:12px}
-h1{font-size:20px;text-align:center;margin:4px 0 10px}
-.stats{display:flex;gap:8px;margin-bottom:10px}
-.stat{flex:1;background:#1e293b;border-radius:12px;padding:8px;text-align:center;font-size:13px}
-.stat b{display:block;font-size:16px;color:#facc15}
-#msg{background:#1e293b;border-radius:12px;padding:10px;text-align:center;min-height:42px;margin-bottom:10px;font-size:14px}
-#map{position:relative;background:#16a34a;border-radius:16px;height:440px;overflow:hidden;border:3px solid #166534}
-#world{position:absolute;width:1150px;height:700px;background:#3f9e4d;background-image:radial-gradient(rgba(0,0,0,.08) 2px,transparent 2px);background-size:26px 26px}
-.walkH{position:absolute;left:0;width:1150px;height:78px;background:#cbd5e1;background-image:repeating-linear-gradient(90deg,transparent 0 38px,rgba(0,0,0,.15) 38px 40px)}
-.walkV{position:absolute;top:0;height:700px;width:78px;background:#cbd5e1;background-image:repeating-linear-gradient(0deg,transparent 0 38px,rgba(0,0,0,.15) 38px 40px)}
-.roadH{position:absolute;left:0;width:1150px;height:52px;background:#3f4756}
-.roadH:after{content:'';position:absolute;left:0;right:0;top:24px;border-top:4px dashed #f8fafc}
-.roadV{position:absolute;top:0;height:700px;width:52px;background:#3f4756}
-.roadV:after{content:'';position:absolute;top:0;bottom:0;left:24px;border-left:4px dashed #f8fafc}
-.sign{position:absolute;background:#92400e;color:#fff;font-size:13px;font-weight:bold;border-radius:8px;padding:5px 10px;z-index:2;box-shadow:0 3px 5px rgba(0,0,0,.4)}
-.tree{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#86efac,#16a34a 65%,#14532d);box-shadow:4px 5px 5px rgba(0,0,0,.4);z-index:4}
-.house{position:absolute;width:110px;height:104px;cursor:pointer;z-index:3}
-.garden{position:absolute;inset:0;background:#57b368;border:3px dashed #a16207;border-radius:6px}
-.flowers{position:absolute;bottom:3px;left:5px;font-size:11px;letter-spacing:3px}
-.roof{position:absolute;left:14px;top:8px;width:82px;height:62px;border-radius:5px;box-shadow:5px 6px 6px rgba(0,0,0,.45);overflow:hidden}
-.roof:before{content:'';position:absolute;left:0;right:0;top:29px;height:4px;background:rgba(0,0,0,.35)}
-.roof:after{content:'';position:absolute;left:39px;top:0;bottom:0;width:4px;background:rgba(255,255,255,.18)}
-.house.big{width:170px;height:130px}
-.house.big .roof{left:15px;top:10px;width:140px;height:88px;background:#64748b}
-.house.big .roof:before{top:42px}
-.house.big .roof:after{left:68px}
-.house .name{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;background:rgba(0,0,0,.6);border-radius:6px;padding:1px 5px;z-index:5}
-.badge{position:absolute;top:-20px;right:2px;font-size:24px;animation:b .5s infinite alternate;z-index:6}
-@keyframes b{from{transform:translateY(0)}to{transform:translateY(-7px)}}
-#lock{position:absolute;left:590px;top:0;width:560px;height:700px;background:rgba(15,23,42,.55);z-index:8;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:bold;padding:20px}
-.person{position:absolute;width:28px;height:28px;border-radius:46% 46% 50% 50%;box-shadow:3px 4px 4px rgba(0,0,0,.45);z-index:6}
-.person:before{content:'';position:absolute;left:7px;top:6px;width:14px;height:14px;border-radius:50%;background:#f2c79b;box-shadow:inset 0 5px 0 #3b2f2f}
-.person:after{content:'';position:absolute;left:2px;top:11px;width:6px;height:12px;border-radius:4px;background:inherit;box-shadow:18px 0 0 inherit;filter:brightness(.85)}
-#hero{background:#f97316;z-index:7;outline:2px solid #fff}
-#hero:before{box-shadow:inset 0 6px 0 #1d4ed8}
-.npc{pointer-events:none}
-.npc .talk{display:none;position:absolute;bottom:32px;left:50%;transform:translateX(-50%);background:#fff;color:#111;font-size:9px;border-radius:8px;padding:2px 5px;white-space:nowrap}
-.car{position:absolute;width:58px;height:28px;border-radius:9px;z-index:5;box-shadow:4px 5px 5px rgba(0,0,0,.45)}
-.car:before{content:'';position:absolute;left:16px;top:4px;width:24px;height:20px;border-radius:5px;background:#bae6fd}
-.car:after{content:'';position:absolute;right:3px;top:4px;width:5px;height:6px;background:#fef08a;box-shadow:0 14px 0 #fef08a}
-#controls{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-#joy{width:120px;height:120px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);border-radius:50%;position:relative;touch-action:none}
-#knob{width:52px;height:52px;background:#facc15;border-radius:50%;position:absolute;left:34px;top:34px;box-shadow:0 4px 8px rgba(0,0,0,.4)}
+body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#fff;padding:10px}
+h1{font-size:19px;text-align:center;margin:2px 0 8px}
+.stats{display:flex;gap:8px;margin-bottom:8px}
+.stat{flex:1;background:#1e293b;border-radius:12px;padding:7px;text-align:center;font-size:12px}
+.stat b{display:block;font-size:15px;color:#facc15}
+#msg{background:#1e293b;border-radius:12px;padding:9px;text-align:center;min-height:40px;margin-bottom:8px;font-size:14px}
+#game{height:440px;border-radius:16px;overflow:hidden;border:3px solid #334155}
+#game canvas{display:block}
+#controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+#joy{width:120px;height:120px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:50%;position:relative;touch-action:none}
+#knob{width:52px;height:52px;background:#facc15;border-radius:50%;position:absolute;left:34px;top:34px}
 #modeBtn{width:auto;padding:16px 20px;font-size:15px}
 #panel{display:none;background:#1e293b;border:2px solid #facc15;border-radius:16px;padding:14px;margin-top:12px;text-align:center}
 #jobDesc{font-size:13px;color:#cbd5e1;margin:6px 0 10px}
 .bar{background:#0f172a;border-radius:99px;height:16px;overflow:hidden;margin-bottom:10px}
 #fill{background:linear-gradient(90deg,#22c55e,#facc15);height:100%;width:0%}
-#mini{background:#0f172a;border-radius:12px;padding:12px;margin-bottom:10px;min-height:90px}
+#mini{background:#0f172a;border-radius:12px;padding:12px;margin-bottom:10px}
 .cableRow{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
 .dot{width:42px;height:42px;border-radius:50%;border:4px solid #334155;cursor:pointer}
 .dot.sel{border-color:#fff;transform:scale(1.15)}
@@ -62,25 +30,25 @@ h1{font-size:20px;text-align:center;margin:4px 0 10px}
 .wire{flex:1;height:6px;background:#334155;margin:0 8px;border-radius:3px}
 #track{position:relative;height:34px;background:#334155;border-radius:8px;overflow:hidden;margin:14px 0}
 #zone{position:absolute;top:0;bottom:0;background:#22c55e}
-#needle{position:absolute;top:0;bottom:0;width:6px;background:#fff;box-shadow:0 0 6px #000}
-.lights{font-size:22px;letter-spacing:8px}
+#needle{position:absolute;top:0;bottom:0;width:6px;background:#fff}
 button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:bold;width:100%}
 .shop{margin-top:14px}
 .up{display:flex;justify-content:space-between;align-items:center;background:#1e293b;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px}
 .up button{width:auto;padding:8px 12px;font-size:13px}
 .up button:disabled{background:#475569;color:#94a3b8}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-<h1>📡 Tukang Wi-Fi Komplek</h1>
+<h1>📡 Tukang Wi-Fi Komplek 3D</h1>
 <div class="stats">
 <div class="stat">💰 Duit<b id="money">Rp0</b></div>
 <div class="stat">⭐ Reputasi<b id="rep">0</b></div>
 <div class="stat">📅 Hari<b id="day">1</b></div>
 <div class="stat">⏰ Waktu<b id="time">90</b></div>
 </div>
-<div id="msg">Jalan pakai joystick, awas ada mobil lewat!</div>
-<div id="map"><div id="world"></div></div>
+<div id="msg">Loading dunia 3D...</div>
+<div id="game"></div>
 <div id="controls">
 <div id="joy"><div id="knob"></div></div>
 <button id="modeBtn">🏍️ Naik Motor</button>
@@ -99,136 +67,9 @@ button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;fo
 <div class="up"><span>🧑‍🔧 Anak Magang, bantu ngerjain</span><button id="up3">Rp800rb</button></div>
 </div>
 <script>
-var roofColors=['#b91c1c','#c2410c','#0f766e','#1d4ed8','#7c2d12','#a21caf','#0369a1','#be123c','#15803d','#b45309'];
-var places=[
-{name:'Bu Sari',x:30,y:20},{name:'Pak RT',x:175,y:20},{name:'Anak Kos',x:320,y:20},
-{name:'Rizki',x:30,y:215},{name:'Bu Tini',x:175,y:215},{name:'Warung Ipah',x:320,y:215},
-{name:'Mbak Rina',x:30,y:415},{name:'Mas Bimo',x:175,y:415},
-{name:'SDN 01 Sukamaju',x:310,y:400,big:1,type:'school'},
-{name:'Bu Haji',x:630,y:245,lock:1},{name:'Pak Umar',x:775,y:245,lock:1},{name:'Keluarga Cemara',x:920,y:245,lock:1},
-{name:'Pak Dedi',x:630,y:445,lock:1},{name:'Bu Lurah',x:775,y:445,lock:1},{name:'Kantor RW',x:920,y:445,lock:1},
-{name:'Apartemen Melati',x:745,y:10,big:1,type:'apart',lock:1}
-];
-var jobs=[
-{icon:'📶',title:'Pasang Wi-Fi Baru',desc:'Pasang yang kencang ya mas',clicks:15,reward:150,mini:'cable'},
-{icon:'🐢',title:'Wi-Fi Lemot',desc:'Lemot banget, yang connect 20 HP',clicks:10,reward:75,mini:'router'},
-{icon:'🔌',title:'Router Mati',desc:'Mati total mas, tolong restart',clicks:6,reward:50,mini:'router'},
-{icon:'💸',title:'Tagih Bulanan',desc:'Semoga nggak ngutang lagi',clicks:4,reward:100,mini:'router'},
-{icon:'🎮',title:'Ping Tinggi',desc:'MAS LAGI RANKED, PING 200',clicks:12,reward:120,mini:'router'},
-{icon:'🕵️',title:'Nyolong Wi-Fi',desc:'Tetangga ketahuan nyolong password',clicks:10,reward:90,mini:'cable'}
-];
 var money=0,rep=0,day=1,time=90,power=1,magang=false,motor=false,unlocked=false;
-var houses=[],current=null,progress=0,need=0,target=null;
-var hx=505,hy=600,vx=0,vy=0,angle=0;
+var current=null,progress=0,need=0;
 var miniType=null,miniLeft=0,miniTotal=0,selCable=null,needlePos=0,needleDir=1,zoneStart=40;
-var world=document.getElementById('world'),map=document.getElementById('map');
-var trees='';
-[[150,150],[450,150],[150,350],[450,350],[650,350],[1050,350],[150,610],[700,610],[1020,120]].forEach(function(t){
-trees+='<div class="tree" style="left:'+t[0]+'px;top:'+t[1]+'px"></div>';
-});
-world.innerHTML='<div class="walkH" style="top:127px"></div><div class="walkH" style="top:327px"></div><div class="walkH" style="top:547px"></div><div class="walkV" style="left:487px"></div><div class="roadH" style="top:140px"></div><div class="roadH" style="top:340px"></div><div class="roadH" style="top:560px"></div><div class="roadV" style="left:500px"></div><div class="sign" style="left:60px;top:132px">🏘️ Komplek Sukamaju</div><div class="sign" style="left:700px;top:132px">🏘️ Komplek Sebelah</div>'+trees+'<div id="lock">🔒 KOMPLEK SEBELAH<br><small>Buka di menu Upgrade Rp500rb</small></div><div id="hero" class="person"></div>';
-var hero=document.getElementById('hero');
-function houseHTML(h){
-var badge=h.job?'<div class="badge">'+h.job.icon+'</div>':'';
-return badge+'<div class="garden"></div><div class="roof" style="background:'+h.color+'"></div><div class="flowers">🌸🌼🌷</div><span class="name">'+h.name+'</span>';
-}
-places.forEach(function(p,i){
-p.color=p.big?'#64748b':roofColors[i%roofColors.length];
-var d=document.createElement('div');d.className='house'+(p.big?' big':'');
-d.style.left=p.x+'px';d.style.top=p.y+'px';
-p.el=d;p.job=null;d.innerHTML=houseHTML(p);
-d.onclick=function(){go(i)};
-world.appendChild(d);houses.push(p);
-});
-var shirts=['#ef4444','#3b82f6','#eab308','#a855f7','#ec4899','#14b8a6','#f8fafc','#84cc16','#fb923c'];
-var talks=['Wi-Fi lemot nih','Mas, mampir ya','Panas banget','Ke warung dulu','Sinyal ilang','Halo mas tukang','Sekolah butuh Wi-Fi'];
-var npcs=[];
-for(var i=0;i<9;i++){
-var el=document.createElement('div');el.className='person npc';
-el.style.background=shirts[i];
-el.innerHTML='<span class="talk"></span>';
-world.appendChild(el);
-npcs.push({el:el,x:Math.random()*1050,y:[132,332,552][i%3],dir:Math.random()<0.5?1:-1,speed:1+Math.random()*1.4});
-}
-setInterval(function(){
-npcs.forEach(function(n){
-n.x+=n.dir*n.speed;
-if(n.x>1100)n.dir=-1; if(n.x<20)n.dir=1;
-n.el.style.left=n.x+'px';n.el.style.top=n.y+'px';
-n.el.style.transform='rotate('+(n.dir>0?90:-90)+'deg)';
-});
-},60);
-setInterval(function(){
-var n=npcs[Math.floor(Math.random()*npcs.length)];
-var t=n.el.querySelector('.talk');
-t.textContent=talks[Math.floor(Math.random()*talks.length)];
-t.style.display='block';
-setTimeout(function(){t.style.display='none'},2200);
-},2800);
-var carColors=['#dc2626','#2563eb','#facc15','#f8fafc'];
-var cars=[];
-for(var c=0;c<4;c++){
-var ce=document.createElement('div');ce.className='car';
-ce.style.background=carColors[c];
-world.appendChild(ce);
-cars.push({el:ce,x:Math.random()*1000,y:[152,352,572][c%3],dir:c%2?1:-1,speed:4+Math.random()*3});
-}
-setInterval(function(){
-cars.forEach(function(car){
-car.x+=car.dir*car.speed;
-if(car.x>1180)car.x=-70; if(car.x<-80)car.x=1170;
-car.el.style.left=car.x+'px';car.el.style.top=car.y+'px';
-car.el.style.transform=car.dir<0?'scaleX(-1)':'scaleX(1)';
-});
-},50);
-var joy=document.getElementById('joy'),knob=document.getElementById('knob'),joyOn=false;
-function joyMove(e){
-var r=joy.getBoundingClientRect();
-var dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60);
-var d=Math.sqrt(dx*dx+dy*dy),max=38;
-if(d>max){dx=dx/d*max;dy=dy/d*max}
-knob.style.left=(34+dx)+'px';knob.style.top=(34+dy)+'px';
-vx=dx/max;vy=dy/max;target=null;
-}
-joy.addEventListener('pointerdown',function(e){joyOn=true;joy.setPointerCapture(e.pointerId);joyMove(e)});
-joy.addEventListener('pointermove',function(e){if(joyOn)joyMove(e)});
-function joyEnd(){joyOn=false;vx=0;vy=0;knob.style.left='34px';knob.style.top='34px'}
-joy.addEventListener('pointerup',joyEnd);
-joy.addEventListener('pointercancel',joyEnd);
-document.getElementById('modeBtn').onclick=function(){
-motor=!motor;
-hero.style.background=motor?'#111827':'#f97316';
-hero.style.width=motor?'40px':'28px';
-hero.style.borderRadius=motor?'12px':'46% 46% 50% 50%';
-this.textContent=motor?'🚶 Jalan Kaki':'🏍️ Naik Motor';
-msg(motor?'Naik motor, ngebut!':'Jalan kaki santai');
-};
-setInterval(function(){
-var sp=motor?9:3.6;
-if(target){
-var dx=target.x+40-hx,dy=target.y+105-hy,d=Math.sqrt(dx*dx+dy*dy);
-if(d<14){var h=target;target=null;openJob(h)}
-else{hx+=dx/d*sp;hy+=dy/d*sp;vx=dx/d;vy=dy/d}
-}else if(vx||vy){hx+=vx*sp;hy+=vy*sp}
-hx=Math.max(0,Math.min(1100,hx));
-hy=Math.max(0,Math.min(650,hy));
-if(!unlocked&&hx>545)hx=545;
-if(vx||vy)angle=Math.atan2(vy,vx)*180/Math.PI+90;
-hero.style.left=hx+'px';hero.style.top=hy+'px';
-hero.style.transform='rotate('+angle+'deg)';
-var camX=Math.max(0,Math.min(1150-map.clientWidth,hx-map.clientWidth/2));
-var camY=Math.max(0,Math.min(700-440,hy-220));
-world.style.transform='translate('+(-camX)+'px,'+(-camY)+'px)';
-if(!current&&!target){
-for(var i=0;i<houses.length;i++){
-var h=houses[i];
-if(h.job&&Math.abs(hx-(h.x+40))<60&&Math.abs(hy-(h.y+105))<60){openJob(h);break}
-}
-}else if(current&&Math.abs(hx-(current.x+40))>120){
-current=null;miniType=null;document.getElementById('panel').style.display='none';
-msg('Kejauhan, balik lagi buat ngerjain');
-}
-},50);
 function fmt(m){return m>=1000?'Rp'+(m/1000)+'jt':'Rp'+m+'rb'}
 function msg(t){document.getElementById('msg').textContent=t}
 function render(){
@@ -240,18 +81,151 @@ document.getElementById('up0').disabled=money<500||unlocked;
 document.getElementById('up1').disabled=money<300||power>1;
 document.getElementById('up3').disabled=money<800||magang;
 }
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+scene.fog=new THREE.Fog(0x87ceeb,90,190);
+var camera=new THREE.PerspectiveCamera(50,1,0.1,400);
+var renderer=new THREE.WebGLRenderer({antialias:true});
+var box=document.getElementById('game');
+renderer.setSize(box.clientWidth,440);
+renderer.shadowMap.enabled=true;
+box.appendChild(renderer.domElement);
+camera.aspect=box.clientWidth/440;camera.updateProjectionMatrix();
+scene.add(new THREE.HemisphereLight(0xffffff,0x3f7a3f,0.95));
+var sun=new THREE.DirectionalLight(0xffffff,0.75);
+sun.position.set(40,70,25);sun.castShadow=true;
+sun.shadow.camera.left=-80;sun.shadow.camera.right=80;
+sun.shadow.camera.top=80;sun.shadow.camera.bottom=-80;
+scene.add(sun);
+function mat(c){return new THREE.MeshLambertMaterial({color:c})}
+function cube(w,h,d,c,x,y,z,parent){
+var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
+m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;
+(parent||scene).add(m);return m;
+}
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(150,105),mat(0x58b368));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function road(w,d,x,z){
+var s=new THREE.Mesh(new THREE.PlaneGeometry(w+3.4,d+3.4),mat(0xcbd5e1));
+s.rotation.x=-Math.PI/2;s.position.set(x,0.02,z);s.receiveShadow=true;scene.add(s);
+var r=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(0x343b4a));
+r.rotation.x=-Math.PI/2;r.position.set(x,0.05,z);r.receiveShadow=true;scene.add(r);
+}
+road(150,9,0,-15);road(150,9,0,11);road(9,105,0,0);
+for(var i=-70;i<75;i+=7){
+cube(3,0.06,0.45,0xfacc15,i,0.09,-15);
+cube(3,0.06,0.45,0xfacc15,i,0.09,11);
+}
+for(var j=-48;j<52;j+=7)cube(0.45,0.06,3,0xfacc15,0,0.09,j);
+function tree(x,z,s){
+var g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+cube(0.5,1.6,0.5,0x7c4a21,0,0.8,0,g);
+var top=new THREE.Mesh(new THREE.ConeGeometry(1.7*s,3.6*s,7),mat(0x1e9e4a));
+top.position.y=3.2*s;top.castShadow=true;g.add(top);
+}
+[[-62,-24],[-10,-24],[62,-24],[-62,2],[-10,2],[62,2],[-62,30],[14,30],[62,30],[-28,-40],[28,38]].forEach(function(t){tree(t[0],t[1],1+Math.random()*0.5)});
+function lamp(x,z){
+cube(0.25,4.4,0.25,0x222831,x,2.2,z);
+cube(1.4,0.25,0.25,0x222831,x+0.6,4.4,z);
+cube(0.5,0.3,0.5,0xfff2b0,x+1.2,4.25,z);
+}
+for(var lx=-60;lx<=60;lx+=24){lamp(lx,-9.5);lamp(lx,16.5)}
+var wallColors=[0xfde68a,0xfecaca,0xbfdbfe,0xbbf7d0,0xfed7aa,0xe9d5ff,0xfbcfe8,0xa5f3fc];
+var roofColors=[0xb91c1c,0xc2410c,0x0f766e,0x1d4ed8,0x7c2d12,0xa21caf,0x0369a1,0xbe123c];
+var places=[
+{name:'Bu Sari',x:-52,z:-29},{name:'Pak RT',x:-35,z:-29},{name:'Anak Kos',x:-18,z:-29},
+{name:'Rizki',x:-52,z:-3},{name:'Bu Tini',x:-35,z:-3},{name:'Warung Ipah',x:-18,z:-3},
+{name:'Mbak Rina',x:-52,z:24},{name:'Mas Bimo',x:-35,z:24},
+{name:'SDN 01 Sukamaju',x:-16,z:25,big:1,type:'school'},
+{name:'Bu Haji',x:18,z:-3,lock:1},{name:'Pak Umar',x:35,z:-3,lock:1},{name:'Keluarga Cemara',x:52,z:-3,lock:1},
+{name:'Pak Dedi',x:18,z:24,lock:1},{name:'Bu Lurah',x:35,z:24,lock:1},{name:'Kantor RW',x:52,z:24,lock:1},
+{name:'Apartemen Melati',x:35,z:-30,big:1,type:'apart',lock:1}
+];
+function buildHouse(p,i){
+var g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
+var yard=new THREE.Mesh(new THREE.PlaneGeometry(p.big?22:15,p.big?17:13),mat(0x6abe30));
+yard.rotation.x=-Math.PI/2;yard.position.y=0.03;yard.receiveShadow=true;g.add(yard);
+var fw=p.big?11:7.5,fd=p.big?8.5:6.5;
+for(var fx=-fw;fx<=fw;fx+=1.5){
+cube(0.18,0.9,0.18,0xffffff,fx,0.45,p.big?8.5:6.5,g);
+}
+cube(fw*2,0.16,0.16,0xffffff,0,0.75,p.big?8.5:6.5,g);
+var w=p.big?17:10,h=p.type==='apart'?17:(p.big?8:5.5),d=p.big?12:8;
+cube(w,h,d,p.big?0xe2e8f0:wallColors[i%wallColors.length],0,h/2,0,g);
+var roof=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*0.78,p.big?3.5:3,4),mat(p.big?0x475569:roofColors[i%roofColors.length]));
+roof.position.y=h+(p.big?1.75:1.5);roof.rotation.y=Math.PI/4;
+roof.scale.set(1,1,d/w);roof.castShadow=true;g.add(roof);
+cube(1.6,2.6,0.25,0x7c4a21,0,1.3,d/2+0.1,g);
+for(var wy=2.4;wy<h-0.8;wy+=3){
+for(var wx=-w/2+2;wx<w/2-1;wx+=3.2){
+if(Math.abs(wx)<1.4&&wy<3.4)continue;
+cube(1.5,1.4,0.18,0x9fdcff,wx,wy,d/2+0.08,g);
+}
+}
+tree(p.x+(p.big?10:6.5),p.z+4,0.9);
+var badge=new THREE.Mesh(new THREE.OctahedronGeometry(1.15),new THREE.MeshBasicMaterial({color:0xfacc15}));
+badge.position.set(p.x,h+5.5,p.z);badge.visible=false;scene.add(badge);
+p.badge=badge;p.badgeY=h+5.5;p.job=null;
+}
+places.forEach(buildHouse);
+var barrier=cube(1,9,95,0x38bdf8,8,4.5,0);
+barrier.material=new THREE.MeshLambertMaterial({color:0x38bdf8,transparent:true,opacity:0.35});
+function person(shirt,skin){
+var g=new THREE.Group();
+cube(0.55,1.15,0.55,0x334155,-0.34,0.58,0,g);
+cube(0.55,1.15,0.55,0x334155,0.34,0.58,0,g);
+cube(1.25,1.35,0.75,shirt,0,1.85,0,g);
+cube(0.42,1.15,0.42,shirt,-0.88,1.8,0,g);
+cube(0.42,1.15,0.42,shirt,0.88,1.8,0,g);
+cube(0.95,0.95,0.95,skin||0xf2c79b,0,3.05,0,g);
+cube(1.05,0.35,1.05,0x222222,0,3.62,0,g);
+scene.add(g);return g;
+}
+var hero=person(0xf97316);
+var bike=new THREE.Group();
+cube(0.7,0.7,2.6,0x111827,0,0.75,0,bike);
+var w1=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.3,12),mat(0x111111));
+w1.rotation.z=Math.PI/2;w1.position.set(0,0.55,1.25);bike.add(w1);
+var w2=w1.clone();w2.position.z=-1.25;bike.add(w2);
+bike.visible=false;scene.add(bike);
+var hx=0,hz=34,vx=0,vy=0,walkT=0;
+var shirts=[0xef4444,0x3b82f6,0xeab308,0xa855f7,0xec4899,0x14b8a6,0xf8fafc,0x84cc16,0xfb923c];
+var npcs=[];
+for(var n=0;n<9;n++){
+var np=person(shirts[n]);
+npcs.push({g:np,x:-60+Math.random()*120,z:[-9,17][n%2],dir:Math.random()<0.5?1:-1,speed:0.05+Math.random()*0.05});
+}
+var cars=[];
+[0xdc2626,0x2563eb,0xfacc15,0xf8fafc].forEach(function(col,i){
+var g=new THREE.Group();scene.add(g);
+cube(5.4,1.1,2.5,col,0,0.95,0,g);
+cube(2.8,1,2.3,0xbae6fd,-0.2,1.9,0,g);
+[[-1.8,1.15],[1.8,1.15],[-1.8,-1.15],[1.8,-1.15]].forEach(function(p){
+var wh=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,0.35,12),mat(0x111111));
+wh.rotation.x=Math.PI/2;wh.position.set(p[0],0.55,p[1]);g.add(wh);
+});
+cars.push({g:g,x:-60+Math.random()*120,z:i%2?-12.8:8.2,dir:i%2?1:-1,speed:0.35+Math.random()*0.25});
+});
+var jobs=[
+{icon:'📶',title:'Pasang Wi-Fi Baru',desc:'Pasang yang kencang ya mas',clicks:15,reward:150,mini:'cable'},
+{icon:'🐢',title:'Wi-Fi Lemot',desc:'Lemot banget, yang connect 20 HP',clicks:10,reward:75,mini:'router'},
+{icon:'🔌',title:'Router Mati',desc:'Mati total mas, tolong restart',clicks:6,reward:50,mini:'router'},
+{icon:'💸',title:'Tagih Bulanan',desc:'Semoga nggak ngutang lagi',clicks:4,reward:100,mini:'router'},
+{icon:'🎮',title:'Ping Tinggi',desc:'MAS LAGI RANKED, PING 200',clicks:12,reward:120,mini:'router'},
+{icon:'🕵️',title:'Nyolong Wi-Fi',desc:'Tetangga ketahuan nyolong password',clicks:10,reward:90,mini:'cable'}
+];
 function spawn(){
-var free=houses.filter(function(h){return !h.job&&(!h.lock||unlocked)});
+var free=places.filter(function(h){return !h.job&&(!h.lock||unlocked)});
 if(!free.length)return;
 var h=free[Math.floor(Math.random()*free.length)];
 if(h.type==='school')h.job={icon:'🏫',title:'Wi-Fi Satu Sekolah',desc:'Bu guru: buat ujian online mas',clicks:30,reward:400,mini:'cable'};
 else if(h.type==='apart')h.job={icon:'🏢',title:'Wi-Fi Apartemen',desc:'20 unit sekaligus, gas mas',clicks:40,reward:600,mini:'cable'};
 else h.job=jobs[Math.floor(Math.random()*jobs.length)];
-h.el.innerHTML=houseHTML(h);
-msg('Order baru dari '+h.name+': '+h.job.title);
+h.badge.visible=true;
+msg('Order baru dari '+h.name+': '+h.job.title+' (ikuti kristal kuning)');
 }
 function openJob(h){
-if(!h.job)return;
+if(!h.job||current===h)return;
 current=h;progress=0;need=h.job.clicks;
 document.getElementById('panel').style.display='block';
 document.getElementById('jobTitle').textContent=h.job.icon+' '+h.job.title+' - '+h.name;
@@ -265,17 +239,12 @@ miniType=job.mini;selCable=null;
 miniTotal=Math.max(2,Math.round(job.clicks/5));
 if(power>1)miniTotal=Math.max(1,miniTotal-1);
 miniLeft=miniTotal;
-if(miniType==='cable'){
-document.getElementById('workBtn').textContent='Sambungkan kabel warnanya! 🔌';
-newCable();
-}else{
-document.getElementById('workBtn').textContent='STOP! ✋';
-newRouter();
-}
+if(miniType==='cable'){document.getElementById('workBtn').textContent='Sambungkan kabel warnanya! 🔌';newCable()}
+else{document.getElementById('workBtn').textContent='STOP! ✋';newRouter()}
 }
 function newCable(){
 var right=cableColors.slice().sort(function(){return Math.random()-0.5});
-var html='<b>🔌 Pasang Kabel ('+(miniTotal-miniLeft+1)+'/'+miniTotal+')</b><div style="font-size:12px;color:#cbd5e1">Tap kabel kiri, lalu pasangan warnanya di kanan</div>';
+var html='<b>🔌 Pasang Kabel ('+(miniTotal-miniLeft+1)+'/'+miniTotal+')</b>';
 cableColors.forEach(function(col,i){
 html+='<div class="cableRow"><div class="dot left" data-c="'+col+'" style="background:'+col+'"></div><div class="wire"></div><div class="dot right" data-c="'+right[i]+'" style="background:'+right[i]+'"></div></div>';
 });
@@ -291,26 +260,25 @@ d.onclick=function(){
 if(!selCable){msg('Pilih kabel kiri dulu');return}
 if(d.dataset.c===selCable.dataset.c){
 d.classList.add('done');selCable.classList.add('done');selCable=null;
-msg('Nyambung! ⚡');
 if(document.querySelectorAll('.dot.left.done').length===4)miniSuccess();
-}else msg('Salah warna, kabelnya korslet! 💥');
+else msg('Nyambung! ⚡');
+}else msg('Salah warna, korslet! 💥');
 };
 });
 }
 function newRouter(){
 zoneStart=10+Math.random()*65;
 var zw=power>1?26:18;
-document.getElementById('mini').innerHTML='<b>📶 Benerin Router ('+(miniTotal-miniLeft+1)+'/'+miniTotal+')</b><div class="lights">🟢🟡🔴🔵</div><div style="font-size:12px;color:#cbd5e1">Tap STOP pas jarum di zona hijau</div><div id="track"><div id="zone" style="left:'+zoneStart+'%;width:'+zw+'%"></div><div id="needle"></div></div>';
+document.getElementById('mini').innerHTML='<b>📶 Benerin Router ('+(miniTotal-miniLeft+1)+'/'+miniTotal+')</b><div style="font-size:12px;color:#cbd5e1">Tap STOP pas jarum di zona hijau</div><div id="track"><div id="zone" style="left:'+zoneStart+'%;width:'+zw+'%"></div><div id="needle"></div></div>';
 needlePos=0;needleDir=1;
 }
 setInterval(function(){
 if(miniType!=='router'||!current)return;
-var n=document.getElementById('needle');
-if(!n)return;
+var nd=document.getElementById('needle');if(!nd)return;
 needlePos+=needleDir*2.2;
 if(needlePos>98)needleDir=-1;
 if(needlePos<0)needleDir=1;
-n.style.left=needlePos+'%';
+nd.style.left=needlePos+'%';
 },30);
 function miniSuccess(){
 miniLeft--;
@@ -321,41 +289,101 @@ msg('Bagus, lanjut!');
 if(miniType==='cable')newCable();else newRouter();
 }
 function finishJob(){
-if(current.job.icon==='💸'&&Math.random()<0.3){msg(current.name+' ngutang dulu, tanggal muda ya mas')}
+if(current.job.icon==='💸'&&Math.random()<0.3)msg(current.name+' ngutang dulu, tanggal muda ya mas');
 else{money+=current.job.reward;rep++;msg('Beres! '+current.name+' bayar '+fmt(current.job.reward))}
-current.job=null;current.el.innerHTML=houseHTML(current);
+current.job=null;current.badge.visible=false;
 current=null;miniType=null;
 document.getElementById('panel').style.display='none';render();
-}
-function go(i){
-var h=houses[i];
-if(h.lock&&!unlocked){msg('Komplek sebelah masih terkunci, buka dulu di Upgrade');return}
-if(!h.job){msg(h.name+' lagi anteng, nggak ada order');return}
-target=h;msg('Berangkat ke '+h.name+'...');
 }
 document.getElementById('workBtn').onclick=function(){
 if(!current)return;
 if(miniType==='cable'){msg('Tap kabelnya, bukan tombol ini 😄');return}
 var zw=power>1?26:18;
-if(needlePos>=zoneStart&&needlePos<=zoneStart+zw){msg('Pas! Sinyal hijau 🟢');miniSuccess()}
+if(needlePos>=zoneStart&&needlePos<=zoneStart+zw)miniSuccess();
 else msg('Meleset, coba lagi pas di hijau');
 };
+var joy=document.getElementById('joy'),knob=document.getElementById('knob'),joyOn=false;
+function joyMove(e){
+var r=joy.getBoundingClientRect();
+var dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60);
+var d=Math.sqrt(dx*dx+dy*dy),max=38;
+if(d>max){dx=dx/d*max;dy=dy/d*max}
+knob.style.left=(34+dx)+'px';knob.style.top=(34+dy)+'px';
+vx=dx/max;vy=dy/max;
+}
+joy.addEventListener('pointerdown',function(e){joyOn=true;joy.setPointerCapture(e.pointerId);joyMove(e)});
+joy.addEventListener('pointermove',function(e){if(joyOn)joyMove(e)});
+function joyEnd(){joyOn=false;vx=0;vy=0;knob.style.left='34px';knob.style.top='34px'}
+joy.addEventListener('pointerup',joyEnd);
+joy.addEventListener('pointercancel',joyEnd);
+document.getElementById('modeBtn').onclick=function(){
+motor=!motor;bike.visible=motor;
+this.textContent=motor?'🚶 Jalan Kaki':'🏍️ Naik Motor';
+msg(motor?'Naik motor, ngebut!':'Jalan kaki santai');
+};
 document.getElementById('up0').onclick=function(){
-money-=500;unlocked=true;
-document.getElementById('lock').style.display='none';
+money-=500;unlocked=true;barrier.visible=false;
 msg('Komplek sebelah kebuka! Ada apartemen juga');render();
 };
-document.getElementById('up1').onclick=function(){money-=300;power=2;msg('Tangga Pro dibeli, mini game lebih gampang');render()};
+document.getElementById('up1').onclick=function(){money-=300;power=2;msg('Tangga Pro dibeli');render()};
 document.getElementById('up3').onclick=function(){money-=800;magang=true;msg('Anak magang siap bantu');render()};
 setInterval(function(){if(magang&&current&&Math.random()<0.25)miniSuccess()},1500);
 spawn();spawn();setInterval(spawn,3200);
 setInterval(function(){
 time--;
 if(time<=0){day++;time=90;msg('Hari selesai, lanjut hari ke-'+day);
-houses.forEach(function(h){h.job=null;h.el.innerHTML=houseHTML(h)});
-current=null;target=null;miniType=null;document.getElementById('panel').style.display='none';}
+places.forEach(function(h){h.job=null;h.badge.visible=false});
+current=null;miniType=null;document.getElementById('panel').style.display='none';}
 render();
 },1000);
+var clock=0;
+function animate(){
+requestAnimationFrame(animate);
+clock+=0.05;
+var sp=motor?0.55:0.22;
+if(vx||vy){
+hx+=vx*sp;hz+=vy*sp;walkT+=motor?0.1:0.35;
+hero.rotation.y=Math.atan2(vx,vy);
+}
+hx=Math.max(-68,Math.min(68,hx));
+hz=Math.max(-45,Math.min(45,hz));
+if(!unlocked&&hx>5.5)hx=5.5;
+hero.position.set(hx,Math.abs(Math.sin(walkT))*0.18+(motor?0.9:0),hz);
+bike.position.set(hx,0,hz);bike.rotation.y=hero.rotation.y;
+npcs.forEach(function(n){
+n.x+=n.dir*n.speed;
+if(n.x>68)n.dir=-1;if(n.x<-68)n.dir=1;
+n.g.position.set(n.x,Math.abs(Math.sin(clock*6+n.x))*0.12,n.z);
+n.g.rotation.y=n.dir>0?Math.PI/2:-Math.PI/2;
+});
+cars.forEach(function(car){
+car.x+=car.dir*car.speed;
+if(car.x>78)car.x=-78;if(car.x<-78)car.x=78;
+car.g.position.set(car.x,0,car.z);
+car.g.rotation.y=car.dir>0?0:Math.PI;
+});
+places.forEach(function(h){
+if(h.badge.visible){
+h.badge.rotation.y+=0.06;
+h.badge.position.y=h.badgeY+Math.sin(clock*3)*0.7;
+}
+});
+if(!current){
+for(var i=0;i<places.length;i++){
+var h=places[i];
+if(h.job&&Math.abs(hx-h.x)<9&&hz>h.z&&hz<h.z+13){openJob(h);break}
+}
+}else if(Math.abs(hx-current.x)>16||Math.abs(hz-current.z)>20){
+current=null;miniType=null;document.getElementById('panel').style.display='none';
+msg('Kejauhan, balik lagi buat ngerjain');
+}
+camera.position.lerp(new THREE.Vector3(hx,42,hz+38),0.08);
+camera.lookAt(hx,0,hz-4);
+renderer.render(scene,camera);
+}
+camera.position.set(0,42,72);
+animate();
+msg('Dunia 3D siap! Ikuti kristal kuning di atas rumah yang order');
 render();
 </script>
 </body>
