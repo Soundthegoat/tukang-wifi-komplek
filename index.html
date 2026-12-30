@@ -6,29 +6,30 @@
 <title>Tukang Wi-Fi Komplek</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#fff;padding:12px}
+body{margin:0;font-family:system-ui,sans-serif;background:#14532d;color:#fff;padding:12px}
 h1{font-size:20px;text-align:center;margin:4px 0 10px}
 .stats{display:flex;gap:8px;margin-bottom:10px}
 .stat{flex:1;background:#1e293b;border-radius:12px;padding:8px;text-align:center;font-size:13px}
 .stat b{display:block;font-size:16px;color:#facc15}
 #msg{background:#1e293b;border-radius:12px;padding:10px;text-align:center;min-height:42px;margin-bottom:10px;font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.house{background:#1e293b;border:2px solid #334155;border-radius:16px;padding:14px 4px 10px;text-align:center;position:relative;cursor:pointer;transition:.15s}
-.house:active{transform:scale(.95)}
-.house .icon{font-size:38px}
-.house .name{font-size:11px;color:#94a3b8;margin-top:2px}
-.badge{position:absolute;top:-8px;right:-4px;font-size:22px;animation:bounce .6s infinite alternate}
-@keyframes bounce{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-.house.order{border-color:#facc15;background:#293548}
+#map{position:relative;background:#22c55e;border-radius:16px;height:430px;overflow:hidden;border:3px solid #166534}
+.roadH{position:absolute;left:0;right:0;height:44px;background:#475569}
+.roadH:after{content:'';position:absolute;left:0;right:0;top:20px;border-top:4px dashed #facc15}
+.roadV{position:absolute;top:0;bottom:0;width:44px;background:#475569}
+.roadV:after{content:'';position:absolute;top:0;bottom:0;left:20px;border-left:4px dashed #facc15}
+.tree{position:absolute;font-size:24px}
+.house{position:absolute;width:64px;text-align:center;cursor:pointer;z-index:3}
+.house .icon{font-size:36px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}
+.house .name{font-size:9px;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 3px;display:inline-block}
+.badge{position:absolute;top:-16px;right:2px;font-size:22px;animation:b .5s infinite alternate;z-index:4}
+@keyframes b{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+#hero{position:absolute;font-size:34px;z-index:5;transition:left .9s linear,top .9s linear;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
 #panel{display:none;background:#1e293b;border:2px solid #facc15;border-radius:16px;padding:14px;margin-top:12px;text-align:center}
-#jobTitle{font-weight:bold;font-size:16px}
 #jobDesc{font-size:13px;color:#cbd5e1;margin:6px 0 10px}
 .bar{background:#0f172a;border-radius:99px;height:16px;overflow:hidden;margin-bottom:10px}
-#fill{background:linear-gradient(90deg,#22c55e,#facc15);height:100%;width:0%;transition:.1s}
-button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:bold;width:100%;cursor:pointer}
-button:active{transform:scale(.97)}
+#fill{background:linear-gradient(90deg,#22c55e,#facc15);height:100%;width:0%}
+button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:bold;width:100%}
 .shop{margin-top:14px}
-.shop h2{font-size:15px;margin:0 0 8px}
 .up{display:flex;justify-content:space-between;align-items:center;background:#1e293b;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px}
 .up button{width:auto;padding:8px 12px;font-size:13px}
 .up button:disabled{background:#475569;color:#94a3b8}
@@ -37,108 +38,111 @@ button:active{transform:scale(.97)}
 <body>
 <h1>📡 Tukang Wi-Fi Komplek</h1>
 <div class="stats">
-  <div class="stat">💰 Duit<b id="money">Rp0</b></div>
-  <div class="stat">⭐ Reputasi<b id="rep">0</b></div>
-  <div class="stat">📅 Hari<b id="day">1</b></div>
-  <div class="stat">⏰ Waktu<b id="time">60</b></div>
+<div class="stat">💰 Duit<b id="money">Rp0</b></div>
+<div class="stat">⭐ Reputasi<b id="rep">0</b></div>
+<div class="stat">📅 Hari<b id="day">1</b></div>
+<div class="stat">⏰ Waktu<b id="time">60</b></div>
 </div>
-<div id="msg">Tunggu order masuk... tap rumah yang ada ikonnya!</div>
-<div class="grid" id="grid"></div>
+<div id="msg">Tap rumah yang ada ikon ordernya, tukangnya bakal jalan ke sana!</div>
+<div id="map"></div>
 <div id="panel">
-  <div id="jobTitle"></div>
-  <div id="jobDesc"></div>
-  <div class="bar"><div id="fill"></div></div>
-  <button id="workBtn">KERJAKAN! 🔧</button>
+<div id="jobTitle" style="font-weight:bold"></div>
+<div id="jobDesc"></div>
+<div class="bar"><div id="fill"></div></div>
+<button id="workBtn">KERJAKAN! 🔧</button>
 </div>
 <div class="shop">
-  <h2>🛠️ Upgrade</h2>
-  <div class="up"><span>🪜 Tangga Pro<br><small>Klik 2x lebih kuat</small></span><button id="up1">Rp300rb</button></div>
-  <div class="up"><span>🏍️ Motor Kencang<br><small>Order lebih sering</small></span><button id="up2">Rp500rb</button></div>
-  <div class="up"><span>🧑‍🔧 Anak Magang<br><small>Bantu klik otomatis</small></span><button id="up3">Rp800rb</button></div>
+<h3>🛠️ Upgrade</h3>
+<div class="up"><span>🪜 Tangga Pro, klik 2x kuat</span><button id="up1">Rp300rb</button></div>
+<div class="up"><span>🏍️ Motor, jalan lebih cepat</span><button id="up2">Rp500rb</button></div>
+<div class="up"><span>🧑‍🔧 Anak Magang, bantu klik</span><button id="up3">Rp800rb</button></div>
 </div>
 <script>
-const names=["Bu Sari","Pak RT","Anak Kos","Bu Haji","Gamer Rizki","Pak Dedi","Bu Tini","Keluarga Cemara","Mbak Rina","Pak Haji Umar","Warung Bu Ipah","Mas Bimo"];
-const jobs=[
- {icon:"📶",title:"Pasang Wi-Fi Baru",desc:"\"Mas, pasang yang kencang ya buat anak sekolah online\"",clicks:15,reward:150},
- {icon:"🐢",title:"Wi-Fi Lemot!",desc:"\"Lemot banget mas!\" (yang connect ternyata 20 HP)",clicks:10,reward:75},
- {icon:"🔌",title:"Router Mati",desc:"\"Mati total mas, tolong restart-in\"",clicks:6,reward:50},
- {icon:"💸",title:"Tagih Bulanan",desc:"\"Iya mas, bentar ya...\" (semoga nggak ngutang)",clicks:4,reward:100},
- {icon:"🎮",title:"Ping Tinggi Darurat!",desc:"\"MAS LAGI RANKED INI, PING 200!\"",clicks:12,reward:120},
- {icon:"🕵️",title:"Ada yang Nyolong Wi-Fi",desc:"\"Tetangga sebelah ketahuan nyolong password\"",clicks:10,reward:90}
+var names=['Bu Sari','Pak RT','Anak Kos','Bu Haji','Rizki','Pak Dedi','Bu Tini','Keluarga Cemara','Mbak Rina','Pak Umar','Warung Ipah','Mas Bimo'];
+var pos=[[4,2],[30,2],[62,2],[86,2],[4,30],[30,30],[62,30],[86,30],[4,62],[30,62],[62,62],[86,62]];
+var jobs=[
+{icon:'📶',title:'Pasang Wi-Fi Baru',desc:'Pasang yang kencang ya mas',clicks:15,reward:150},
+{icon:'🐢',title:'Wi-Fi Lemot',desc:'Lemot banget, yang connect 20 HP',clicks:10,reward:75},
+{icon:'🔌',title:'Router Mati',desc:'Mati total mas, tolong restart',clicks:6,reward:50},
+{icon:'💸',title:'Tagih Bulanan',desc:'Semoga nggak ngutang lagi',clicks:4,reward:100},
+{icon:'🎮',title:'Ping Tinggi',desc:'MAS LAGI RANKED, PING 200',clicks:12,reward:120},
+{icon:'🕵️',title:'Nyolong Wi-Fi',desc:'Tetangga ketahuan nyolong password',clicks:10,reward:90}
 ];
-let money=0,rep=0,day=1,time=60,power=1,spawnRate=3500,magang=false;
-let houses=[],current=null,progress=0,need=0;
-const grid=document.getElementById('grid');
-names.forEach((n,i)=>{
-  const d=document.createElement('div');d.className='house';
-  d.innerHTML='<div class="icon">🏠</div><div class="name">'+n+'</div>';
-  d.onclick=()=>openHouse(i);grid.appendChild(d);
-  houses.push({el:d,name:n,job:null});
+var money=0,rep=0,day=1,time=60,power=1,fast=false,magang=false;
+var houses=[],current=null,progress=0,need=0,walking=false;
+var map=document.getElementById('map');
+map.innerHTML='<div class="roadH" style="top:21%"></div><div class="roadH" style="top:53%"></div><div class="roadH" style="top:85%"></div><div class="roadV" style="left:46%"></div><span class="tree" style="left:18%;top:40%">🌳</span><span class="tree" style="left:74%;top:40%">🌳</span><span class="tree" style="left:18%;top:72%">🌴</span><span class="tree" style="left:74%;top:72%">🌴</span><div id="hero">🧑‍🔧</div>';
+var hero=document.getElementById('hero');
+hero.style.left='46%';hero.style.top='85%';
+names.forEach(function(n,i){
+var d=document.createElement('div');d.className='house';
+d.style.left=pos[i][0]+'%';d.style.top=pos[i][1]+'%';
+d.innerHTML='<div class="icon">🏠</div><span class="name">'+n+'</span>';
+d.onclick=function(){go(i)};
+map.appendChild(d);
+houses.push({el:d,name:n,job:null,x:pos[i][0],y:pos[i][1]});
 });
-function fmt(m){return m>=1000?'Rp'+(m/1000).toFixed(1).replace('.0','')+'jt':'Rp'+m+'rb'}
-function render(){
-  document.getElementById('money').textContent=fmt(money);
-  document.getElementById('rep').textContent=rep;
-  document.getElementById('day').textContent=day;
-  document.getElementById('time').textContent=time;
-  document.getElementById('up1').disabled=money<300||power>1;
-  document.getElementById('up2').disabled=money<500||spawnRate<2000;
-  document.getElementById('up3').disabled=money<800||magang;
-}
+function fmt(m){return m>=1000?'Rp'+(m/1000)+'jt':'Rp'+m+'rb'}
 function msg(t){document.getElementById('msg').textContent=t}
-function spawn(){
-  const free=houses.filter(h=>!h.job);
-  if(!free.length)return;
-  const h=free[Math.floor(Math.random()*free.length)];
-  h.job=jobs[Math.floor(Math.random()*jobs.length)];
-  h.el.classList.add('order');
-  h.el.innerHTML='<div class="badge">'+h.job.icon+'</div><div class="icon">🏠</div><div class="name">'+h.name+'</div>';
-  msg('🔔 Order baru dari '+h.name+': '+h.job.title);
+function render(){
+document.getElementById('money').textContent=fmt(money);
+document.getElementById('rep').textContent=rep;
+document.getElementById('day').textContent=day;
+document.getElementById('time').textContent=time;
+document.getElementById('up1').disabled=money<300||power>1;
+document.getElementById('up2').disabled=money<500||fast;
+document.getElementById('up3').disabled=money<800||magang;
 }
-function openHouse(i){
-  const h=houses[i];
-  if(!h.job){msg(h.name+' lagi anteng, nggak ada order.');return}
-  current=h;progress=0;need=h.job.clicks;
-  document.getElementById('panel').style.display='block';
-  document.getElementById('jobTitle').textContent=h.job.icon+' '+h.job.title+' — '+h.name;
-  document.getElementById('jobDesc').textContent=h.job.desc+' | Bayaran: '+fmt(h.job.reward);
-  document.getElementById('fill').style.width='0%';
-  document.getElementById('panel').scrollIntoView({behavior:'smooth'});
+function spawn(){
+var free=houses.filter(function(h){return !h.job});
+if(!free.length)return;
+var h=free[Math.floor(Math.random()*free.length)];
+h.job=jobs[Math.floor(Math.random()*jobs.length)];
+h.el.innerHTML='<div class="badge">'+h.job.icon+'</div><div class="icon">🏠</div><span class="name">'+h.name+'</span>';
+msg('Order baru dari '+h.name+': '+h.job.title);
+}
+function go(i){
+var h=houses[i];
+if(walking)return;
+if(!h.job){msg(h.name+' lagi anteng, nggak ada order');return}
+walking=true;
+document.getElementById('panel').style.display='none';
+hero.textContent=fast?'🏍️':'🧑‍🔧';
+hero.style.transitionDuration=fast?'0.35s':'0.9s';
+hero.style.left=h.x+'%';hero.style.top=(h.y+7)+'%';
+msg('Berangkat ke rumah '+h.name+'...');
+setTimeout(function(){
+walking=false;current=h;progress=0;need=h.job.clicks;
+document.getElementById('panel').style.display='block';
+document.getElementById('jobTitle').textContent=h.job.icon+' '+h.job.title+' - '+h.name;
+document.getElementById('jobDesc').textContent=h.job.desc+' | Bayaran '+fmt(h.job.reward);
+document.getElementById('fill').style.width='0%';
+},fast?400:950);
 }
 function work(){
-  if(!current)return;
-  progress+=power;
-  document.getElementById('fill').style.width=Math.min(100,progress/need*100)+'%';
-  if(progress>=need){
-    let pay=current.job.reward;
-    if(current.job.icon==='💸'&&Math.random()<0.3){
-      msg('😅 '+current.name+' ngutang dulu: "Tanggal muda ya mas..."');
-    }else{
-      money+=pay;rep++;
-      msg('✅ Beres! '+current.name+' bayar '+fmt(pay)+' "Makasih mas!"');
-    }
-    current.job=null;current.el.classList.remove('order');
-    current.el.innerHTML='<div class="icon">🏠</div><div class="name">'+current.name+'</div>';
-    current=null;
-    document.getElementById('panel').style.display='none';
-    render();
-  }
+if(!current)return;
+progress+=power;
+document.getElementById('fill').style.width=Math.min(100,progress/need*100)+'%';
+if(progress>=need){
+if(current.job.icon==='💸'&&Math.random()<0.3){msg(current.name+' ngutang dulu, tanggal muda ya mas')}
+else{money+=current.job.reward;rep++;msg('Beres! '+current.name+' bayar '+fmt(current.job.reward))}
+current.job=null;
+current.el.innerHTML='<div class="icon">🏠</div><span class="name">'+current.name+'</span>';
+current=null;document.getElementById('panel').style.display='none';render();
+}
 }
 document.getElementById('workBtn').onclick=work;
-document.getElementById('up1').onclick=()=>{money-=300;power=2;msg('🪜 Tangga Pro dibeli! Klik makin kuat');render()};
-document.getElementById('up2').onclick=()=>{money-=500;spawnRate=1800;msg('🏍️ Motor kencang! Order makin rame');render()};
-document.getElementById('up3').onclick=()=>{money-=800;magang=true;msg('🧑‍🔧 Anak magang siap bantu!');render()};
-setInterval(()=>{if(magang&&current)work()},700);
-(function loop(){spawn();setTimeout(loop,spawnRate)})();
-setInterval(()=>{
-  time--;
-  if(time<=0){
-    day++;time=60;
-    msg('🌙 Hari selesai! Lanjut hari ke-'+day+'. Duit lo: '+fmt(money));
-    houses.forEach(h=>{h.job=null;h.el.classList.remove('order');h.el.innerHTML='<div class="icon">🏠</div><div class="name">'+h.name+'</div>'});
-    current=null;document.getElementById('panel').style.display='none';
-  }
-  render();
+document.getElementById('up1').onclick=function(){money-=300;power=2;msg('Tangga Pro dibeli');render()};
+document.getElementById('up2').onclick=function(){money-=500;fast=true;msg('Motor dibeli, ngebut');render()};
+document.getElementById('up3').onclick=function(){money-=800;magang=true;msg('Anak magang siap bantu');render()};
+setInterval(function(){if(magang)work()},700);
+spawn();setInterval(spawn,3500);
+setInterval(function(){
+time--;
+if(time<=0){day++;time=60;msg('Hari selesai, lanjut hari ke-'+day);
+houses.forEach(function(h){h.job=null;h.el.innerHTML='<div class="icon">🏠</div><span class="name">'+h.name+'</span>'});
+current=null;document.getElementById('panel').style.display='none';}
+render();
 },1000);
 render();
 </script>
