@@ -46,4 +46,101 @@ button:active{transform:scale(.97)}
 <div class="grid" id="grid"></div>
 <div id="panel">
   <div id="jobTitle"></div>
-  <div id="jobDesc"></div
+  <div id="jobDesc"></div>
+  <div class="bar"><div id="fill"></div></div>
+  <button id="workBtn">KERJAKAN! 🔧</button>
+</div>
+<div class="shop">
+  <h2>🛠️ Upgrade</h2>
+  <div class="up"><span>🪜 Tangga Pro<br><small>Klik 2x lebih kuat</small></span><button id="up1">Rp300rb</button></div>
+  <div class="up"><span>🏍️ Motor Kencang<br><small>Order lebih sering</small></span><button id="up2">Rp500rb</button></div>
+  <div class="up"><span>🧑‍🔧 Anak Magang<br><small>Bantu klik otomatis</small></span><button id="up3">Rp800rb</button></div>
+</div>
+<script>
+const names=["Bu Sari","Pak RT","Anak Kos","Bu Haji","Gamer Rizki","Pak Dedi","Bu Tini","Keluarga Cemara","Mbak Rina","Pak Haji Umar","Warung Bu Ipah","Mas Bimo"];
+const jobs=[
+ {icon:"📶",title:"Pasang Wi-Fi Baru",desc:"\"Mas, pasang yang kencang ya buat anak sekolah online\"",clicks:15,reward:150},
+ {icon:"🐢",title:"Wi-Fi Lemot!",desc:"\"Lemot banget mas!\" (yang connect ternyata 20 HP)",clicks:10,reward:75},
+ {icon:"🔌",title:"Router Mati",desc:"\"Mati total mas, tolong restart-in\"",clicks:6,reward:50},
+ {icon:"💸",title:"Tagih Bulanan",desc:"\"Iya mas, bentar ya...\" (semoga nggak ngutang)",clicks:4,reward:100},
+ {icon:"🎮",title:"Ping Tinggi Darurat!",desc:"\"MAS LAGI RANKED INI, PING 200!\"",clicks:12,reward:120},
+ {icon:"🕵️",title:"Ada yang Nyolong Wi-Fi",desc:"\"Tetangga sebelah ketahuan nyolong password\"",clicks:10,reward:90}
+];
+let money=0,rep=0,day=1,time=60,power=1,spawnRate=3500,magang=false;
+let houses=[],current=null,progress=0,need=0;
+const grid=document.getElementById('grid');
+names.forEach((n,i)=>{
+  const d=document.createElement('div');d.className='house';
+  d.innerHTML='<div class="icon">🏠</div><div class="name">'+n+'</div>';
+  d.onclick=()=>openHouse(i);grid.appendChild(d);
+  houses.push({el:d,name:n,job:null});
+});
+function fmt(m){return m>=1000?'Rp'+(m/1000).toFixed(1).replace('.0','')+'jt':'Rp'+m+'rb'}
+function render(){
+  document.getElementById('money').textContent=fmt(money);
+  document.getElementById('rep').textContent=rep;
+  document.getElementById('day').textContent=day;
+  document.getElementById('time').textContent=time;
+  document.getElementById('up1').disabled=money<300||power>1;
+  document.getElementById('up2').disabled=money<500||spawnRate<2000;
+  document.getElementById('up3').disabled=money<800||magang;
+}
+function msg(t){document.getElementById('msg').textContent=t}
+function spawn(){
+  const free=houses.filter(h=>!h.job);
+  if(!free.length)return;
+  const h=free[Math.floor(Math.random()*free.length)];
+  h.job=jobs[Math.floor(Math.random()*jobs.length)];
+  h.el.classList.add('order');
+  h.el.innerHTML='<div class="badge">'+h.job.icon+'</div><div class="icon">🏠</div><div class="name">'+h.name+'</div>';
+  msg('🔔 Order baru dari '+h.name+': '+h.job.title);
+}
+function openHouse(i){
+  const h=houses[i];
+  if(!h.job){msg(h.name+' lagi anteng, nggak ada order.');return}
+  current=h;progress=0;need=h.job.clicks;
+  document.getElementById('panel').style.display='block';
+  document.getElementById('jobTitle').textContent=h.job.icon+' '+h.job.title+' — '+h.name;
+  document.getElementById('jobDesc').textContent=h.job.desc+' | Bayaran: '+fmt(h.job.reward);
+  document.getElementById('fill').style.width='0%';
+  document.getElementById('panel').scrollIntoView({behavior:'smooth'});
+}
+function work(){
+  if(!current)return;
+  progress+=power;
+  document.getElementById('fill').style.width=Math.min(100,progress/need*100)+'%';
+  if(progress>=need){
+    let pay=current.job.reward;
+    if(current.job.icon==='💸'&&Math.random()<0.3){
+      msg('😅 '+current.name+' ngutang dulu: "Tanggal muda ya mas..."');
+    }else{
+      money+=pay;rep++;
+      msg('✅ Beres! '+current.name+' bayar '+fmt(pay)+' "Makasih mas!"');
+    }
+    current.job=null;current.el.classList.remove('order');
+    current.el.innerHTML='<div class="icon">🏠</div><div class="name">'+current.name+'</div>';
+    current=null;
+    document.getElementById('panel').style.display='none';
+    render();
+  }
+}
+document.getElementById('workBtn').onclick=work;
+document.getElementById('up1').onclick=()=>{money-=300;power=2;msg('🪜 Tangga Pro dibeli! Klik makin kuat');render()};
+document.getElementById('up2').onclick=()=>{money-=500;spawnRate=1800;msg('🏍️ Motor kencang! Order makin rame');render()};
+document.getElementById('up3').onclick=()=>{money-=800;magang=true;msg('🧑‍🔧 Anak magang siap bantu!');render()};
+setInterval(()=>{if(magang&&current)work()},700);
+(function loop(){spawn();setTimeout(loop,spawnRate)})();
+setInterval(()=>{
+  time--;
+  if(time<=0){
+    day++;time=60;
+    msg('🌙 Hari selesai! Lanjut hari ke-'+day+'. Duit lo: '+fmt(money));
+    houses.forEach(h=>{h.job=null;h.el.classList.remove('order');h.el.innerHTML='<div class="icon">🏠</div><div class="name">'+h.name+'</div>'});
+    current=null;document.getElementById('panel').style.display='none';
+  }
+  render();
+},1000);
+render();
+</script>
+</body>
+</html>
