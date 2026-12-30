@@ -54,6 +54,16 @@ h1{font-size:20px;text-align:center;margin:4px 0 10px}
 #jobDesc{font-size:13px;color:#cbd5e1;margin:6px 0 10px}
 .bar{background:#0f172a;border-radius:99px;height:16px;overflow:hidden;margin-bottom:10px}
 #fill{background:linear-gradient(90deg,#22c55e,#facc15);height:100%;width:0%}
+#mini{background:#0f172a;border-radius:12px;padding:12px;margin-bottom:10px;min-height:90px}
+.cableRow{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+.dot{width:42px;height:42px;border-radius:50%;border:4px solid #334155;cursor:pointer}
+.dot.sel{border-color:#fff;transform:scale(1.15)}
+.dot.done{opacity:.25;pointer-events:none}
+.wire{flex:1;height:6px;background:#334155;margin:0 8px;border-radius:3px}
+#track{position:relative;height:34px;background:#334155;border-radius:8px;overflow:hidden;margin:14px 0}
+#zone{position:absolute;top:0;bottom:0;background:#22c55e}
+#needle{position:absolute;top:0;bottom:0;width:6px;background:#fff;box-shadow:0 0 6px #000}
+.lights{font-size:22px;letter-spacing:8px}
 button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:bold;width:100%}
 .shop{margin-top:14px}
 .up{display:flex;justify-content:space-between;align-items:center;background:#1e293b;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px}
@@ -79,13 +89,14 @@ button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;fo
 <div id="jobTitle" style="font-weight:bold"></div>
 <div id="jobDesc"></div>
 <div class="bar"><div id="fill"></div></div>
+<div id="mini"></div>
 <button id="workBtn">KERJAKAN! 🔧</button>
 </div>
 <div class="shop">
 <h3>🛠️ Upgrade</h3>
 <div class="up"><span>🏘️ Buka Komplek Sebelah + Apartemen</span><button id="up0">Rp500rb</button></div>
-<div class="up"><span>🪜 Tangga Pro, klik 2x kuat</span><button id="up1">Rp300rb</button></div>
-<div class="up"><span>🧑‍🔧 Anak Magang, bantu klik</span><button id="up3">Rp800rb</button></div>
+<div class="up"><span>🪜 Tangga Pro, mini game lebih gampang</span><button id="up1">Rp300rb</button></div>
+<div class="up"><span>🧑‍🔧 Anak Magang, bantu ngerjain</span><button id="up3">Rp800rb</button></div>
 </div>
 <script>
 var roofColors=['#b91c1c','#c2410c','#0f766e','#1d4ed8','#7c2d12','#a21caf','#0369a1','#be123c','#15803d','#b45309'];
@@ -99,16 +110,17 @@ var places=[
 {name:'Apartemen Melati',x:745,y:10,big:1,type:'apart',lock:1}
 ];
 var jobs=[
-{icon:'📶',title:'Pasang Wi-Fi Baru',desc:'Pasang yang kencang ya mas',clicks:15,reward:150},
-{icon:'🐢',title:'Wi-Fi Lemot',desc:'Lemot banget, yang connect 20 HP',clicks:10,reward:75},
-{icon:'🔌',title:'Router Mati',desc:'Mati total mas, tolong restart',clicks:6,reward:50},
-{icon:'💸',title:'Tagih Bulanan',desc:'Semoga nggak ngutang lagi',clicks:4,reward:100},
-{icon:'🎮',title:'Ping Tinggi',desc:'MAS LAGI RANKED, PING 200',clicks:12,reward:120},
-{icon:'🕵️',title:'Nyolong Wi-Fi',desc:'Tetangga ketahuan nyolong password',clicks:10,reward:90}
+{icon:'📶',title:'Pasang Wi-Fi Baru',desc:'Pasang yang kencang ya mas',clicks:15,reward:150,mini:'cable'},
+{icon:'🐢',title:'Wi-Fi Lemot',desc:'Lemot banget, yang connect 20 HP',clicks:10,reward:75,mini:'router'},
+{icon:'🔌',title:'Router Mati',desc:'Mati total mas, tolong restart',clicks:6,reward:50,mini:'router'},
+{icon:'💸',title:'Tagih Bulanan',desc:'Semoga nggak ngutang lagi',clicks:4,reward:100,mini:'router'},
+{icon:'🎮',title:'Ping Tinggi',desc:'MAS LAGI RANKED, PING 200',clicks:12,reward:120,mini:'router'},
+{icon:'🕵️',title:'Nyolong Wi-Fi',desc:'Tetangga ketahuan nyolong password',clicks:10,reward:90,mini:'cable'}
 ];
 var money=0,rep=0,day=1,time=90,power=1,magang=false,motor=false,unlocked=false;
 var houses=[],current=null,progress=0,need=0,target=null;
 var hx=505,hy=600,vx=0,vy=0,angle=0;
+var miniType=null,miniLeft=0,miniTotal=0,selCable=null,needlePos=0,needleDir=1,zoneStart=40;
 var world=document.getElementById('world'),map=document.getElementById('map');
 var trees='';
 [[150,150],[450,150],[150,350],[450,350],[650,350],[1050,350],[150,610],[700,610],[1020,120]].forEach(function(t){
@@ -213,7 +225,7 @@ var h=houses[i];
 if(h.job&&Math.abs(hx-(h.x+40))<60&&Math.abs(hy-(h.y+105))<60){openJob(h);break}
 }
 }else if(current&&Math.abs(hx-(current.x+40))>120){
-current=null;document.getElementById('panel').style.display='none';
+current=null;miniType=null;document.getElementById('panel').style.display='none';
 msg('Kejauhan, balik lagi buat ngerjain');
 }
 },50);
@@ -232,8 +244,8 @@ function spawn(){
 var free=houses.filter(function(h){return !h.job&&(!h.lock||unlocked)});
 if(!free.length)return;
 var h=free[Math.floor(Math.random()*free.length)];
-if(h.type==='school')h.job={icon:'🏫',title:'Wi-Fi Satu Sekolah',desc:'Bu guru: buat ujian online mas, harus kencang',clicks:30,reward:400};
-else if(h.type==='apart')h.job={icon:'🏢',title:'Wi-Fi Apartemen',desc:'20 unit sekaligus, gas mas',clicks:40,reward:600};
+if(h.type==='school')h.job={icon:'🏫',title:'Wi-Fi Satu Sekolah',desc:'Bu guru: buat ujian online mas',clicks:30,reward:400,mini:'cable'};
+else if(h.type==='apart')h.job={icon:'🏢',title:'Wi-Fi Apartemen',desc:'20 unit sekaligus, gas mas',clicks:40,reward:600,mini:'cable'};
 else h.job=jobs[Math.floor(Math.random()*jobs.length)];
 h.el.innerHTML=houseHTML(h);
 msg('Order baru dari '+h.name+': '+h.job.title);
@@ -245,7 +257,75 @@ document.getElementById('panel').style.display='block';
 document.getElementById('jobTitle').textContent=h.job.icon+' '+h.job.title+' - '+h.name;
 document.getElementById('jobDesc').textContent=h.job.desc+' | Bayaran '+fmt(h.job.reward);
 document.getElementById('fill').style.width='0%';
-msg('Sampai di '+h.name+', gas kerjakan!');
+startMini(h.job);
+}
+var cableColors=['#ef4444','#eab308','#22c55e','#3b82f6'];
+function startMini(job){
+miniType=job.mini;selCable=null;
+miniTotal=Math.max(2,Math.round(job.clicks/5));
+if(power>1)miniTotal=Math.max(1,miniTotal-1);
+miniLeft=miniTotal;
+if(miniType==='cable'){
+document.getElementById('workBtn').textContent='Sambungkan kabel warnanya! 🔌';
+newCable();
+}else{
+document.getElementById('workBtn').textContent='STOP! ✋';
+newRouter();
+}
+}
+function newCable(){
+var right=cableColors.slice().sort(function(){return Math.random()-0.5});
+var html='<b>🔌 Pasang Kabel ('+(miniTotal-miniLeft+1)+'/'+miniTotal+')</b><div style="font-size:12px;color:#cbd5e1">Tap kabel kiri, lalu pasangan warnanya di kanan</div>';
+cableColors.forEach(function(col,i){
+html+='<div class="cableRow"><div class="dot left" data-c="'+col+'" style="background:'+col+'"></div><div class="wire"></div><div class="dot right" data-c="'+right[i]+'" style="background:'+right[i]+'"></div></div>';
+});
+document.getElementById('mini').innerHTML=html;
+document.querySelectorAll('.dot.left').forEach(function(d){
+d.onclick=function(){
+document.querySelectorAll('.dot.left').forEach(function(x){x.classList.remove('sel')});
+d.classList.add('sel');selCable=d;
+};
+});
+document.querySelectorAll('.dot.right').forEach(function(d){
+d.onclick=function(){
+if(!selCable){msg('Pilih kabel kiri dulu');return}
+if(d.dataset.c===selCable.dataset.c){
+d.classList.add('done');selCable.classList.add('done');selCable=null;
+msg('Nyambung! ⚡');
+if(document.querySelectorAll('.dot.left.done').length===4)miniSuccess();
+}else msg('Salah warna, kabelnya korslet! 💥');
+};
+});
+}
+function newRouter(){
+zoneStart=10+Math.random()*65;
+var zw=power>1?26:18;
+document.getElementById('mini').innerHTML='<b>📶 Benerin Router ('+(miniTotal-miniLeft+1)+'/'+miniTotal+')</b><div class="lights">🟢🟡🔴🔵</div><div style="font-size:12px;color:#cbd5e1">Tap STOP pas jarum di zona hijau</div><div id="track"><div id="zone" style="left:'+zoneStart+'%;width:'+zw+'%"></div><div id="needle"></div></div>';
+needlePos=0;needleDir=1;
+}
+setInterval(function(){
+if(miniType!=='router'||!current)return;
+var n=document.getElementById('needle');
+if(!n)return;
+needlePos+=needleDir*2.2;
+if(needlePos>98)needleDir=-1;
+if(needlePos<0)needleDir=1;
+n.style.left=needlePos+'%';
+},30);
+function miniSuccess(){
+miniLeft--;
+progress=need*(miniTotal-miniLeft)/miniTotal;
+document.getElementById('fill').style.width=(progress/need*100)+'%';
+if(miniLeft<=0){finishJob();return}
+msg('Bagus, lanjut!');
+if(miniType==='cable')newCable();else newRouter();
+}
+function finishJob(){
+if(current.job.icon==='💸'&&Math.random()<0.3){msg(current.name+' ngutang dulu, tanggal muda ya mas')}
+else{money+=current.job.reward;rep++;msg('Beres! '+current.name+' bayar '+fmt(current.job.reward))}
+current.job=null;current.el.innerHTML=houseHTML(current);
+current=null;miniType=null;
+document.getElementById('panel').style.display='none';render();
 }
 function go(i){
 var h=houses[i];
@@ -253,32 +333,27 @@ if(h.lock&&!unlocked){msg('Komplek sebelah masih terkunci, buka dulu di Upgrade'
 if(!h.job){msg(h.name+' lagi anteng, nggak ada order');return}
 target=h;msg('Berangkat ke '+h.name+'...');
 }
-function work(){
+document.getElementById('workBtn').onclick=function(){
 if(!current)return;
-progress+=power;
-document.getElementById('fill').style.width=Math.min(100,progress/need*100)+'%';
-if(progress>=need){
-if(current.job.icon==='💸'&&Math.random()<0.3){msg(current.name+' ngutang dulu, tanggal muda ya mas')}
-else{money+=current.job.reward;rep++;msg('Beres! '+current.name+' bayar '+fmt(current.job.reward))}
-current.job=null;current.el.innerHTML=houseHTML(current);
-current=null;document.getElementById('panel').style.display='none';render();
-}
-}
-document.getElementById('workBtn').onclick=work;
+if(miniType==='cable'){msg('Tap kabelnya, bukan tombol ini 😄');return}
+var zw=power>1?26:18;
+if(needlePos>=zoneStart&&needlePos<=zoneStart+zw){msg('Pas! Sinyal hijau 🟢');miniSuccess()}
+else msg('Meleset, coba lagi pas di hijau');
+};
 document.getElementById('up0').onclick=function(){
 money-=500;unlocked=true;
 document.getElementById('lock').style.display='none';
 msg('Komplek sebelah kebuka! Ada apartemen juga');render();
 };
-document.getElementById('up1').onclick=function(){money-=300;power=2;msg('Tangga Pro dibeli');render()};
+document.getElementById('up1').onclick=function(){money-=300;power=2;msg('Tangga Pro dibeli, mini game lebih gampang');render()};
 document.getElementById('up3').onclick=function(){money-=800;magang=true;msg('Anak magang siap bantu');render()};
-setInterval(function(){if(magang)work()},700);
+setInterval(function(){if(magang&&current&&Math.random()<0.25)miniSuccess()},1500);
 spawn();spawn();setInterval(spawn,3200);
 setInterval(function(){
 time--;
 if(time<=0){day++;time=90;msg('Hari selesai, lanjut hari ke-'+day);
 houses.forEach(function(h){h.job=null;h.el.innerHTML=houseHTML(h)});
-current=null;target=null;document.getElementById('panel').style.display='none';}
+current=null;target=null;miniType=null;document.getElementById('panel').style.display='none';}
 render();
 },1000);
 render();
