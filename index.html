@@ -7,17 +7,27 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#fff;padding:10px}
+#app{background:#0f172a}
+#app:fullscreen{overflow-y:auto;padding:10px}
+#app:fullscreen #game{height:52vh}
 h1{font-size:19px;text-align:center;margin:2px 0 8px}
 .stats{display:flex;gap:8px;margin-bottom:8px}
 .stat{flex:1;background:#1e293b;border-radius:12px;padding:7px;text-align:center;font-size:12px}
 .stat b{display:block;font-size:15px;color:#facc15}
+.bars{display:flex;gap:8px;margin-bottom:8px}
+.barBox{flex:1;background:#1e293b;border-radius:12px;padding:7px 10px;font-size:12px}
+.barBox .track{background:#0f172a;border-radius:99px;height:12px;overflow:hidden;margin-top:4px}
+.barBox .fillBar{height:100%;border-radius:99px;transition:width .4s}
+#hungerBar{background:linear-gradient(90deg,#f97316,#facc15);width:100%}
+#sleepyBar{background:linear-gradient(90deg,#6366f1,#a855f7);width:0%}
 #msg{background:#1e293b;border-radius:12px;padding:9px;text-align:center;min-height:40px;margin-bottom:8px;font-size:14px}
 #game{height:440px;border-radius:16px;overflow:hidden;border:3px solid #334155;position:relative;background:#87ceeb}
-#game:fullscreen{height:100%;border:0;border-radius:0}
 #game canvas{display:block}
 #bubble{display:none;position:absolute;transform:translate(-50%,-100%);background:#fff;color:#111;font-size:13px;font-weight:bold;border-radius:12px;padding:7px 10px;max-width:210px;text-align:center;z-index:5;box-shadow:0 4px 8px rgba(0,0,0,.35);pointer-events:none}
 #minimap{position:absolute;top:8px;right:8px;width:132px;height:96px;background:rgba(15,23,42,.78);border:2px solid rgba(255,255,255,.5);border-radius:10px;z-index:6}
 #fsBtn{position:absolute;top:8px;left:8px;width:44px;height:44px;padding:0;font-size:20px;z-index:6;border-radius:10px}
+#homeNav{position:absolute;top:60px;left:8px;background:rgba(15,23,42,.8);border:2px solid #22c55e;color:#fff;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:bold;z-index:6;text-align:center}
+#homeArrow{display:inline-block;font-size:18px;color:#4ade80;transition:transform .15s}
 #controls{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 #joy{width:120px;height:120px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:50%;position:relative;touch-action:none}
 #knob{width:52px;height:52px;background:#facc15;border-radius:50%;position:absolute;left:34px;top:34px}
@@ -45,16 +55,20 @@ button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;fo
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
+<div id="app">
 <h1>📡 Tukang Wi-Fi Komplek 3D</h1>
 <div class="stats">
 <div class="stat">💰 Duit<b id="money">Rp0</b></div>
 <div class="stat">⭐ Reputasi<b id="rep">0</b></div>
 <div class="stat">📅 Hari<b id="day">1</b></div>
 <div class="stat">🕐 Jam<b id="time">07:00</b></div>
-<div class="stat">🍗 Kenyang<b id="hunger">100%</b></div>
+</div>
+<div class="bars">
+<div class="barBox">🍗 Kenyang <span id="hungerTxt">100%</span><div class="track"><div class="fillBar" id="hungerBar"></div></div></div>
+<div class="barBox">😴 Ngantuk <span id="sleepyTxt">0%</span><div class="track"><div class="fillBar" id="sleepyBar"></div></div></div>
 </div>
 <div id="msg">Loading dunia 3D...</div>
-<div id="game"><div id="bubble"></div><canvas id="minimap" width="132" height="96"></canvas><button id="fsBtn">⛶</button></div>
+<div id="game"><div id="bubble"></div><canvas id="minimap" width="132" height="96"></canvas><button id="fsBtn">⛶</button><div id="homeNav">🏠 <span id="homeArrow">⬆</span> <span id="homeDist">0m</span></div></div>
 <div id="controls">
 <div id="joy"><div id="knob"></div></div>
 <button id="modeBtn">🏍️ Naik Motor</button>
@@ -74,8 +88,9 @@ button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;fo
 <div class="up"><span>🪜 Tangga Pro, kerja lebih cepat</span><button id="up1">Rp300rb</button></div>
 <div class="up"><span>🧑‍🔧 Anak Magang, bantu ngerjain</span><button id="up3">Rp800rb</button></div>
 </div>
+</div>
 <script>
-var money=0,rep=0,day=1,hour=7,hunger=100,power=1,magang=false,motor=false,unlocked=false,unlocked2=false;
+var money=0,rep=0,day=1,hour=7,hunger=100,sleepy=0,power=1,magang=false,motor=false,unlocked=false,unlocked2=false;
 var current=null,progress=0,need=0,homeLevel=1;
 var miniType=null,miniLeft=0,miniTotal=0,selCable=null,needlePos=0,needleDir=1,zoneStart=40;
 var weather='cerah';
@@ -87,7 +102,10 @@ document.getElementById('rep').textContent=rep;
 document.getElementById('day').textContent=day;
 var hh=Math.floor(hour),mm=Math.floor((hour-hh)*60);
 document.getElementById('time').textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
-document.getElementById('hunger').textContent=Math.round(hunger)+'%';
+document.getElementById('hungerTxt').textContent=Math.round(hunger)+'%';
+document.getElementById('hungerBar').style.width=hunger+'%';
+document.getElementById('sleepyTxt').textContent=Math.round(sleepy)+'%';
+document.getElementById('sleepyBar').style.width=sleepy+'%';
 document.getElementById('up0').disabled=money<500||unlocked;
 document.getElementById('upExpand').disabled=money<2000||unlocked2;
 document.getElementById('up1').disabled=money<300||power>1;
@@ -108,8 +126,9 @@ box.appendChild(renderer.domElement);
 resize();
 document.addEventListener('fullscreenchange',function(){setTimeout(resize,100)});
 document.getElementById('fsBtn').onclick=function(){
+var app=document.getElementById('app');
 if(document.fullscreenElement)document.exitFullscreen();
-else if(box.requestFullscreen)box.requestFullscreen();
+else if(app.requestFullscreen)app.requestFullscreen();
 };
 var hemi=new THREE.HemisphereLight(0xffffff,0x3f7a3f,0.95);
 scene.add(hemi);
@@ -165,13 +184,15 @@ trafficLights.push(bulbs);
 }
 trafficLight(-6,-9.5);trafficLight(6,-20.5);trafficLight(-6,16.5);trafficLight(6,5.5);trafficLight(68,-9.5);trafficLight(80,16.5);
 var lightState='green';
-setInterval(function(){
+function nextLight(){
 lightState=lightState==='green'?'yellow':(lightState==='yellow'?'red':'green');
 var idx=lightState==='red'?0:(lightState==='yellow'?1:2);
 trafficLights.forEach(function(bulbs){
 bulbs.forEach(function(b,k){b.m.material.color.setHex(k===idx?b.c:0x333333)});
 });
-},lightState==='yellow'?2000:6000);
+setTimeout(nextLight,lightState==='yellow'?2000:6000);
+}
+nextLight();
 var wallColors=[0xfde68a,0xfecaca,0xbfdbfe,0xbbf7d0,0xfed7aa,0xe9d5ff,0xfbcfe8,0xa5f3fc];
 var roofColors=[0xb91c1c,0xc2410c,0x0f766e,0x1d4ed8,0x7c2d12,0xa21caf,0x0369a1,0xbe123c];
 var places=[
@@ -296,9 +317,12 @@ cube(5.4,0.5,6.4,0x475569,8,3.45,0.5,g);
 var pool=new THREE.Mesh(new THREE.PlaneGeometry(5,3.4),mat(0x38bdf8));
 pool.rotation.x=-Math.PI/2;pool.position.set(-5.2,0.08,4.6);g.add(pool);
 }
-tree(home.x+7,home.z-4,1);
 }
 buildHome();
+var navGeo=new THREE.BufferGeometry();
+navGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+var navLine=new THREE.Line(navGeo,new THREE.LineBasicMaterial({color:0x22c55e,transparent:true,opacity:0.7}));
+scene.add(navLine);
 function person(shirt,skin){
 var g=new THREE.Group();
 cube(0.55,1.15,0.55,0x334155,-0.34,0.58,0,g);
@@ -492,7 +516,10 @@ spawn();spawn();setInterval(spawn,3200);
 setInterval(function(){
 hour+=0.08;
 hunger=Math.max(0,hunger-0.55);
+if(hour>=21||hour<5)sleepy=Math.min(100,sleepy+1.6);
+else sleepy=Math.max(0,sleepy-0.8);
 if(hunger===0)msg('Laper banget, makan di Warung Ipah dulu 🍗');
+else if(sleepy>=85)msg('Ngantuk berat, pulang tidur gih 😴 ikuti panah rumah');
 if(hour>=24){hour-=24;day++;msg('Lewat tengah malam, hari ke-'+day)}
 render();
 },1000);
@@ -529,7 +556,7 @@ if(actionMode==='eat'){
 if(money>=20){money-=20;hunger=Math.min(100,hunger+60);msg('Makan ayam goreng, kenyang! 🍗');render()}
 else msg('Duit nggak cukup buat makan 😭');
 }else if(actionMode==='home'){
-day++;hour=7;hunger=Math.max(10,hunger-25);
+day++;hour=7;sleepy=0;hunger=Math.max(10,hunger-25);
 places.forEach(function(h){h.job=null;h.badge.visible=false});
 current=null;miniType=null;document.getElementById('panel').style.display='none';
 msg('Tidur nyenyak, bangun hari ke-'+day+' jam 7 pagi ☀️');render();
@@ -590,6 +617,8 @@ function mz(z){return (z+52)/104*96}
 mm.fillStyle='#475569';
 mm.fillRect(0,mz(-19),132,8);mm.fillRect(0,mz(7),132,8);
 mm.fillRect(mx(-4),0,6,96);mm.fillRect(mx(70),0,6,96);
+mm.strokeStyle='rgba(74,222,128,.8)';mm.beginPath();
+mm.moveTo(mx(hx),mz(hz));mm.lineTo(mx(home.x),mz(home.z));mm.stroke();
 places.forEach(function(p){
 mm.fillStyle=p.job?'#facc15':'rgba(255,255,255,.55)';
 mm.fillRect(mx(p.x)-2,mz(p.z)-2,4,4);
@@ -604,7 +633,7 @@ var dayCol=new THREE.Color(0x87ceeb),nightCol=new THREE.Color(0x0b1026),duskCol=
 function animate(){
 requestAnimationFrame(animate);
 clock+=0.05;frame++;
-var sp=(motor?0.55:0.22)*(hunger<=0?0.55:1)*(weather==='hujan'?0.85:1);
+var sp=(motor?0.55:0.22)*(hunger<=0?0.55:1)*(sleepy>=85?0.6:1)*(weather==='hujan'?0.85:1);
 if(vx||vy){
 hx+=vx*sp;hz+=vy*sp;walkT+=motor?0.1:0.35;
 hero.rotation.y=Math.atan2(vx,vy);
@@ -616,6 +645,17 @@ if(unlocked&&!unlocked2&&hx>71.5)hx=71.5;
 collide();
 hero.position.set(hx,Math.abs(Math.sin(walkT))*0.18+(motor?0.9:0),hz);
 bike.position.set(hx,0,hz);bike.rotation.y=hero.rotation.y;
+var hdx=home.x-hx,hdz=(home.z-6.5)-hz;
+var hdist=Math.sqrt(hdx*hdx+hdz*hdz);
+if(frame%6===0){
+document.getElementById('homeArrow').style.transform='rotate('+(Math.atan2(hdx,-hdz)*180/Math.PI)+'deg)';
+document.getElementById('homeDist').textContent=Math.round(hdist)+'m';
+drawMinimap();
+}
+var np=navGeo.attributes.position;
+np.setXYZ(0,hx,0.4,hz);np.setXYZ(1,home.x,0.4,home.z-6.5);
+np.needsUpdate=true;
+navLine.visible=hdist>7;
 var sunAmt=Math.max(0,Math.sin((hour-6)/12*Math.PI));
 var sky=nightCol.clone();
 if(sunAmt>0.25)sky=dayCol.clone();
@@ -698,14 +738,13 @@ if(h.job&&Math.abs(hx-h.x)<3.2&&hz>h.z+5&&hz<h.z+11){openJob(h);break}
 current=null;miniType=null;document.getElementById('panel').style.display='none';
 msg('Kejauhan, balik lagi buat ngerjain');
 }
-if(frame%6===0)drawMinimap();
 camera.position.lerp(new THREE.Vector3(hx,42,hz+38),0.08);
 camera.lookAt(hx,0,hz-4);
 renderer.render(scene,camera);
 }
 camera.position.set(0,42,72);
 animate();
-msg('Update baru siap! Rumah lo di kiri bawah (titik hijau minimap), makan di Warung Ipah');
+msg('Bar kenyang dan ngantuk siap, ikuti panah hijau buat pulang ke rumah');
 render();
 </script>
 </body>
