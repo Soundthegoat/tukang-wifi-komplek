@@ -13,23 +13,39 @@ h1{font-size:20px;text-align:center;margin:4px 0 10px}
 .stat b{display:block;font-size:16px;color:#facc15}
 #msg{background:#1e293b;border-radius:12px;padding:10px;text-align:center;min-height:42px;margin-bottom:10px;font-size:14px}
 #map{position:relative;background:#16a34a;border-radius:16px;height:440px;overflow:hidden;border:3px solid #166534}
-#world{position:absolute;width:1150px;height:700px;background:linear-gradient(#4ade80,#22c55e 60%,#16a34a)}
-.roadH{position:absolute;left:0;width:1150px;height:52px;background:linear-gradient(#64748b,#475569)}
-.roadH:after{content:'';position:absolute;left:0;right:0;top:24px;border-top:4px dashed #facc15}
-.roadV{position:absolute;top:0;height:700px;width:52px;background:linear-gradient(90deg,#64748b,#475569)}
-.roadV:after{content:'';position:absolute;top:0;bottom:0;left:24px;border-left:4px dashed #facc15}
+#world{position:absolute;width:1150px;height:700px;background:#3f9e4d;background-image:radial-gradient(rgba(0,0,0,.08) 2px,transparent 2px);background-size:26px 26px}
+.walkH{position:absolute;left:0;width:1150px;height:78px;background:#cbd5e1;background-image:repeating-linear-gradient(90deg,transparent 0 38px,rgba(0,0,0,.15) 38px 40px)}
+.walkV{position:absolute;top:0;height:700px;width:78px;background:#cbd5e1;background-image:repeating-linear-gradient(0deg,transparent 0 38px,rgba(0,0,0,.15) 38px 40px)}
+.roadH{position:absolute;left:0;width:1150px;height:52px;background:#3f4756}
+.roadH:after{content:'';position:absolute;left:0;right:0;top:24px;border-top:4px dashed #f8fafc}
+.roadV{position:absolute;top:0;height:700px;width:52px;background:#3f4756}
+.roadV:after{content:'';position:absolute;top:0;bottom:0;left:24px;border-left:4px dashed #f8fafc}
 .sign{position:absolute;background:#92400e;color:#fff;font-size:13px;font-weight:bold;border-radius:8px;padding:5px 10px;z-index:2;box-shadow:0 3px 5px rgba(0,0,0,.4)}
-.tree{position:absolute;font-size:30px;filter:drop-shadow(3px 5px 2px rgba(0,0,0,.4));z-index:2}
-.house{position:absolute;width:84px;text-align:center;cursor:pointer;z-index:3}
-.house .icon{font-size:44px;filter:drop-shadow(4px 6px 3px rgba(0,0,0,.45))}
-.house.big .icon{font-size:72px}
-.house .name{font-size:10px;background:rgba(0,0,0,.55);border-radius:6px;padding:1px 4px;display:inline-block}
-.badge{position:absolute;top:-18px;right:6px;font-size:24px;animation:b .5s infinite alternate;z-index:4}
+.tree{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#86efac,#16a34a 65%,#14532d);box-shadow:4px 5px 5px rgba(0,0,0,.4);z-index:4}
+.house{position:absolute;width:110px;height:104px;cursor:pointer;z-index:3}
+.garden{position:absolute;inset:0;background:#57b368;border:3px dashed #a16207;border-radius:6px}
+.flowers{position:absolute;bottom:3px;left:5px;font-size:11px;letter-spacing:3px}
+.roof{position:absolute;left:14px;top:8px;width:82px;height:62px;border-radius:5px;box-shadow:5px 6px 6px rgba(0,0,0,.45);overflow:hidden}
+.roof:before{content:'';position:absolute;left:0;right:0;top:29px;height:4px;background:rgba(0,0,0,.35)}
+.roof:after{content:'';position:absolute;left:39px;top:0;bottom:0;width:4px;background:rgba(255,255,255,.18)}
+.house.big{width:170px;height:130px}
+.house.big .roof{left:15px;top:10px;width:140px;height:88px;background:#64748b}
+.house.big .roof:before{top:42px}
+.house.big .roof:after{left:68px}
+.house .name{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;background:rgba(0,0,0,.6);border-radius:6px;padding:1px 5px;z-index:5}
+.badge{position:absolute;top:-20px;right:2px;font-size:24px;animation:b .5s infinite alternate;z-index:6}
 @keyframes b{from{transform:translateY(0)}to{transform:translateY(-7px)}}
 #lock{position:absolute;left:590px;top:0;width:560px;height:700px;background:rgba(15,23,42,.55);z-index:8;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;font-weight:bold;padding:20px}
-#hero{position:absolute;font-size:38px;z-index:6;filter:drop-shadow(3px 6px 3px rgba(0,0,0,.5))}
-.npc{position:absolute;font-size:28px;z-index:5;filter:drop-shadow(2px 4px 2px rgba(0,0,0,.45));pointer-events:none;text-align:center;width:70px;margin-left:-35px}
-.npc .talk{display:none;background:#fff;color:#111;font-size:9px;border-radius:8px;padding:2px 5px;white-space:nowrap}
+.person{position:absolute;width:28px;height:28px;border-radius:46% 46% 50% 50%;box-shadow:3px 4px 4px rgba(0,0,0,.45);z-index:6}
+.person:before{content:'';position:absolute;left:7px;top:6px;width:14px;height:14px;border-radius:50%;background:#f2c79b;box-shadow:inset 0 5px 0 #3b2f2f}
+.person:after{content:'';position:absolute;left:2px;top:11px;width:6px;height:12px;border-radius:4px;background:inherit;box-shadow:18px 0 0 inherit;filter:brightness(.85)}
+#hero{background:#f97316;z-index:7;outline:2px solid #fff}
+#hero:before{box-shadow:inset 0 6px 0 #1d4ed8}
+.npc{pointer-events:none}
+.npc .talk{display:none;position:absolute;bottom:32px;left:50%;transform:translateX(-50%);background:#fff;color:#111;font-size:9px;border-radius:8px;padding:2px 5px;white-space:nowrap}
+.car{position:absolute;width:58px;height:28px;border-radius:9px;z-index:5;box-shadow:4px 5px 5px rgba(0,0,0,.45)}
+.car:before{content:'';position:absolute;left:16px;top:4px;width:24px;height:20px;border-radius:5px;background:#bae6fd}
+.car:after{content:'';position:absolute;right:3px;top:4px;width:5px;height:6px;background:#fef08a;box-shadow:0 14px 0 #fef08a}
 #controls{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 #joy{width:120px;height:120px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);border-radius:50%;position:relative;touch-action:none}
 #knob{width:52px;height:52px;background:#facc15;border-radius:50%;position:absolute;left:34px;top:34px;box-shadow:0 4px 8px rgba(0,0,0,.4)}
@@ -53,7 +69,7 @@ button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;fo
 <div class="stat">📅 Hari<b id="day">1</b></div>
 <div class="stat">⏰ Waktu<b id="time">90</b></div>
 </div>
-<div id="msg">Jalan pakai joystick, petanya luas, kamera ngikutin lo!</div>
+<div id="msg">Jalan pakai joystick, awas ada mobil lewat!</div>
 <div id="map"><div id="world"></div></div>
 <div id="controls">
 <div id="joy"><div id="knob"></div></div>
@@ -72,14 +88,15 @@ button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;fo
 <div class="up"><span>🧑‍🔧 Anak Magang, bantu klik</span><button id="up3">Rp800rb</button></div>
 </div>
 <script>
+var roofColors=['#b91c1c','#c2410c','#0f766e','#1d4ed8','#7c2d12','#a21caf','#0369a1','#be123c','#15803d','#b45309'];
 var places=[
-{name:'Bu Sari',icon:'🏠',x:40,y:30},{name:'Pak RT',icon:'🏠',x:190,y:30},{name:'Anak Kos',icon:'🏠',x:340,y:30},
-{name:'Rizki',icon:'🏠',x:40,y:220},{name:'Bu Tini',icon:'🏠',x:190,y:220},{name:'Warung Ipah',icon:'🏪',x:340,y:220},
-{name:'Mbak Rina',icon:'🏠',x:40,y:420},{name:'Mas Bimo',icon:'🏠',x:190,y:420},
-{name:'SDN 01 Sukamaju',icon:'🏫',x:330,y:400,big:1,type:'school'},
-{name:'Bu Haji',icon:'🏠',x:640,y:250,lock:1},{name:'Pak Umar',icon:'🏠',x:790,y:250,lock:1},{name:'Keluarga Cemara',icon:'🏠',x:940,y:250,lock:1},
-{name:'Pak Dedi',icon:'🏠',x:640,y:450,lock:1},{name:'Bu Lurah',icon:'🏡',x:790,y:450,lock:1},{name:'Kantor RW',icon:'🏢',x:940,y:450,lock:1},
-{name:'Apartemen Melati',icon:'🏢',x:760,y:20,big:1,type:'apart',lock:1}
+{name:'Bu Sari',x:30,y:20},{name:'Pak RT',x:175,y:20},{name:'Anak Kos',x:320,y:20},
+{name:'Rizki',x:30,y:215},{name:'Bu Tini',x:175,y:215},{name:'Warung Ipah',x:320,y:215},
+{name:'Mbak Rina',x:30,y:415},{name:'Mas Bimo',x:175,y:415},
+{name:'SDN 01 Sukamaju',x:310,y:400,big:1,type:'school'},
+{name:'Bu Haji',x:630,y:245,lock:1},{name:'Pak Umar',x:775,y:245,lock:1},{name:'Keluarga Cemara',x:920,y:245,lock:1},
+{name:'Pak Dedi',x:630,y:445,lock:1},{name:'Bu Lurah',x:775,y:445,lock:1},{name:'Kantor RW',x:920,y:445,lock:1},
+{name:'Apartemen Melati',x:745,y:10,big:1,type:'apart',lock:1}
 ];
 var jobs=[
 {icon:'📶',title:'Pasang Wi-Fi Baru',desc:'Pasang yang kencang ya mas',clicks:15,reward:150},
@@ -91,43 +108,67 @@ var jobs=[
 ];
 var money=0,rep=0,day=1,time=90,power=1,magang=false,motor=false,unlocked=false;
 var houses=[],current=null,progress=0,need=0,target=null;
-var hx=500,hy=600,vx=0,vy=0,bob=0;
+var hx=505,hy=600,vx=0,vy=0,angle=0;
 var world=document.getElementById('world'),map=document.getElementById('map');
-world.innerHTML='<div class="roadH" style="top:140px"></div><div class="roadH" style="top:340px"></div><div class="roadH" style="top:560px"></div><div class="roadV" style="left:500px"></div><div class="sign" style="left:60px;top:150px">🏘️ Komplek Sukamaju</div><div class="sign" style="left:700px;top:150px">🏘️ Komplek Sebelah</div><span class="tree" style="left:120px;top:300px">🌳</span><span class="tree" style="left:420px;top:300px">🌴</span><span class="tree" style="left:700px;top:380px">🌳</span><span class="tree" style="left:1020px;top:380px">🌴</span><div id="lock">🔒 KOMPLEK SEBELAH<br><small>Buka di menu Upgrade Rp500rb</small></div><div id="hero">🧑‍🔧</div>';
+var trees='';
+[[150,150],[450,150],[150,350],[450,350],[650,350],[1050,350],[150,610],[700,610],[1020,120]].forEach(function(t){
+trees+='<div class="tree" style="left:'+t[0]+'px;top:'+t[1]+'px"></div>';
+});
+world.innerHTML='<div class="walkH" style="top:127px"></div><div class="walkH" style="top:327px"></div><div class="walkH" style="top:547px"></div><div class="walkV" style="left:487px"></div><div class="roadH" style="top:140px"></div><div class="roadH" style="top:340px"></div><div class="roadH" style="top:560px"></div><div class="roadV" style="left:500px"></div><div class="sign" style="left:60px;top:132px">🏘️ Komplek Sukamaju</div><div class="sign" style="left:700px;top:132px">🏘️ Komplek Sebelah</div>'+trees+'<div id="lock">🔒 KOMPLEK SEBELAH<br><small>Buka di menu Upgrade Rp500rb</small></div><div id="hero" class="person"></div>';
 var hero=document.getElementById('hero');
+function houseHTML(h){
+var badge=h.job?'<div class="badge">'+h.job.icon+'</div>':'';
+return badge+'<div class="garden"></div><div class="roof" style="background:'+h.color+'"></div><div class="flowers">🌸🌼🌷</div><span class="name">'+h.name+'</span>';
+}
 places.forEach(function(p,i){
+p.color=p.big?'#64748b':roofColors[i%roofColors.length];
 var d=document.createElement('div');d.className='house'+(p.big?' big':'');
 d.style.left=p.x+'px';d.style.top=p.y+'px';
-d.innerHTML='<div class="icon">'+p.icon+'</div><span class="name">'+p.name+'</span>';
+p.el=d;p.job=null;d.innerHTML=houseHTML(p);
 d.onclick=function(){go(i)};
-world.appendChild(d);
-p.el=d;p.job=null;houses.push(p);
+world.appendChild(d);houses.push(p);
 });
-var npcIcons=['🚶‍♂️','🚶‍♀️','🧕','👴','👧','🚴','🐕','🧑','👩‍🏫'];
+var shirts=['#ef4444','#3b82f6','#eab308','#a855f7','#ec4899','#14b8a6','#f8fafc','#84cc16','#fb923c'];
 var talks=['Wi-Fi lemot nih','Mas, mampir ya','Panas banget','Ke warung dulu','Sinyal ilang','Halo mas tukang','Sekolah butuh Wi-Fi'];
 var npcs=[];
 for(var i=0;i<9;i++){
-var el=document.createElement('div');el.className='npc';
-el.innerHTML='<span class="talk"></span><br>'+npcIcons[i];
+var el=document.createElement('div');el.className='person npc';
+el.style.background=shirts[i];
+el.innerHTML='<span class="talk"></span>';
 world.appendChild(el);
-npcs.push({el:el,x:Math.random()*1050,y:[150,350,570][i%3],dir:Math.random()<0.5?1:-1,speed:1+Math.random()*1.4,bob:Math.random()*6});
+npcs.push({el:el,x:Math.random()*1050,y:[132,332,552][i%3],dir:Math.random()<0.5?1:-1,speed:1+Math.random()*1.4});
 }
 setInterval(function(){
 npcs.forEach(function(n){
-n.x+=n.dir*n.speed;n.bob+=0.35;
+n.x+=n.dir*n.speed;
 if(n.x>1100)n.dir=-1; if(n.x<20)n.dir=1;
-n.el.style.left=n.x+'px';
-n.el.style.top=(n.y+Math.abs(Math.sin(n.bob))*4)+'px';
-n.el.style.transform=n.dir<0?'scaleX(-1)':'scaleX(1)';
+n.el.style.left=n.x+'px';n.el.style.top=n.y+'px';
+n.el.style.transform='rotate('+(n.dir>0?90:-90)+'deg)';
 });
 },60);
 setInterval(function(){
 var n=npcs[Math.floor(Math.random()*npcs.length)];
 var t=n.el.querySelector('.talk');
 t.textContent=talks[Math.floor(Math.random()*talks.length)];
-t.style.display='inline-block';
+t.style.display='block';
 setTimeout(function(){t.style.display='none'},2200);
 },2800);
+var carColors=['#dc2626','#2563eb','#facc15','#f8fafc'];
+var cars=[];
+for(var c=0;c<4;c++){
+var ce=document.createElement('div');ce.className='car';
+ce.style.background=carColors[c];
+world.appendChild(ce);
+cars.push({el:ce,x:Math.random()*1000,y:[152,352,572][c%3],dir:c%2?1:-1,speed:4+Math.random()*3});
+}
+setInterval(function(){
+cars.forEach(function(car){
+car.x+=car.dir*car.speed;
+if(car.x>1180)car.x=-70; if(car.x<-80)car.x=1170;
+car.el.style.left=car.x+'px';car.el.style.top=car.y+'px';
+car.el.style.transform=car.dir<0?'scaleX(-1)':'scaleX(1)';
+});
+},50);
 var joy=document.getElementById('joy'),knob=document.getElementById('knob'),joyOn=false;
 function joyMove(e){
 var r=joy.getBoundingClientRect();
@@ -144,34 +185,34 @@ joy.addEventListener('pointerup',joyEnd);
 joy.addEventListener('pointercancel',joyEnd);
 document.getElementById('modeBtn').onclick=function(){
 motor=!motor;
-hero.textContent=motor?'🏍️':'🧑‍🔧';
+hero.style.background=motor?'#111827':'#f97316';
+hero.style.width=motor?'40px':'28px';
+hero.style.borderRadius=motor?'12px':'46% 46% 50% 50%';
 this.textContent=motor?'🚶 Jalan Kaki':'🏍️ Naik Motor';
 msg(motor?'Naik motor, ngebut!':'Jalan kaki santai');
 };
 setInterval(function(){
 var sp=motor?9:3.6;
 if(target){
-var dx=target.x+20-hx,dy=target.y+70-hy,d=Math.sqrt(dx*dx+dy*dy);
-if(d<12){var h=target;target=null;openJob(h)}
-else{hx+=dx/d*sp;hy+=dy/d*sp;vx=dx/d;bob+=0.4}
-}else if(vx||vy){
-hx+=vx*sp;hy+=vy*sp;bob+=motor?0.15:0.45;
-}
+var dx=target.x+40-hx,dy=target.y+105-hy,d=Math.sqrt(dx*dx+dy*dy);
+if(d<14){var h=target;target=null;openJob(h)}
+else{hx+=dx/d*sp;hy+=dy/d*sp;vx=dx/d;vy=dy/d}
+}else if(vx||vy){hx+=vx*sp;hy+=vy*sp}
 hx=Math.max(0,Math.min(1100,hx));
-hy=Math.max(0,Math.min(640,hy));
+hy=Math.max(0,Math.min(650,hy));
 if(!unlocked&&hx>545)hx=545;
-hero.style.left=hx+'px';
-hero.style.top=(hy+Math.abs(Math.sin(bob))*3)+'px';
-hero.style.transform=vx<0?'scaleX(-1)':'scaleX(1)';
+if(vx||vy)angle=Math.atan2(vy,vx)*180/Math.PI+90;
+hero.style.left=hx+'px';hero.style.top=hy+'px';
+hero.style.transform='rotate('+angle+'deg)';
 var camX=Math.max(0,Math.min(1150-map.clientWidth,hx-map.clientWidth/2));
 var camY=Math.max(0,Math.min(700-440,hy-220));
 world.style.transform='translate('+(-camX)+'px,'+(-camY)+'px)';
 if(!current&&!target){
 for(var i=0;i<houses.length;i++){
 var h=houses[i];
-if(h.job&&Math.abs(hx-(h.x+20))<55&&Math.abs(hy-(h.y+70))<55){openJob(h);break}
+if(h.job&&Math.abs(hx-(h.x+40))<60&&Math.abs(hy-(h.y+105))<60){openJob(h);break}
 }
-}else if(current&&Math.abs(hx-(current.x+20))>110){
+}else if(current&&Math.abs(hx-(current.x+40))>120){
 current=null;document.getElementById('panel').style.display='none';
 msg('Kejauhan, balik lagi buat ngerjain');
 }
@@ -194,7 +235,7 @@ var h=free[Math.floor(Math.random()*free.length)];
 if(h.type==='school')h.job={icon:'🏫',title:'Wi-Fi Satu Sekolah',desc:'Bu guru: buat ujian online mas, harus kencang',clicks:30,reward:400};
 else if(h.type==='apart')h.job={icon:'🏢',title:'Wi-Fi Apartemen',desc:'20 unit sekaligus, gas mas',clicks:40,reward:600};
 else h.job=jobs[Math.floor(Math.random()*jobs.length)];
-h.el.innerHTML='<div class="badge">'+h.job.icon+'</div><div class="icon">'+h.icon+'</div><span class="name">'+h.name+'</span>';
+h.el.innerHTML=houseHTML(h);
 msg('Order baru dari '+h.name+': '+h.job.title);
 }
 function openJob(h){
@@ -219,8 +260,7 @@ document.getElementById('fill').style.width=Math.min(100,progress/need*100)+'%';
 if(progress>=need){
 if(current.job.icon==='💸'&&Math.random()<0.3){msg(current.name+' ngutang dulu, tanggal muda ya mas')}
 else{money+=current.job.reward;rep++;msg('Beres! '+current.name+' bayar '+fmt(current.job.reward))}
-current.job=null;
-current.el.innerHTML='<div class="icon">'+current.icon+'</div><span class="name">'+current.name+'</span>';
+current.job=null;current.el.innerHTML=houseHTML(current);
 current=null;document.getElementById('panel').style.display='none';render();
 }
 }
@@ -237,7 +277,7 @@ spawn();spawn();setInterval(spawn,3200);
 setInterval(function(){
 time--;
 if(time<=0){day++;time=90;msg('Hari selesai, lanjut hari ke-'+day);
-houses.forEach(function(h){h.job=null;h.el.innerHTML='<div class="icon">'+h.icon+'</div><span class="name">'+h.name+'</span>'});
+houses.forEach(function(h){h.job=null;h.el.innerHTML=houseHTML(h)});
 current=null;target=null;document.getElementById('panel').style.display='none';}
 render();
 },1000);
