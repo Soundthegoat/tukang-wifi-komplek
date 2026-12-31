@@ -21,6 +21,8 @@ h1{font-size:19px;text-align:center;margin:2px 0 8px}
 #hungerBar{background:linear-gradient(90deg,#f97316,#facc15);width:100%}
 #sleepyBar{background:linear-gradient(90deg,#6366f1,#a855f7);width:0%}
 #msg{background:#1e293b;border-radius:12px;padding:9px;text-align:center;min-height:40px;margin-bottom:8px;font-size:14px}
+#daily{background:#1e293b;border:2px solid #38bdf8;border-radius:12px;padding:9px 12px;margin-bottom:8px;font-size:13px}
+#daily b{color:#38bdf8}
 #game{height:440px;border-radius:16px;overflow:hidden;border:3px solid #334155;position:relative;background:#87ceeb}
 #game canvas{display:block}
 #bubble{display:none;position:absolute;transform:translate(-50%,-100%);background:#fff;color:#111;font-size:13px;font-weight:bold;border-radius:12px;padding:7px 10px;max-width:210px;text-align:center;z-index:5;box-shadow:0 4px 8px rgba(0,0,0,.35);pointer-events:none}
@@ -51,6 +53,7 @@ button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;fo
 .up{display:flex;justify-content:space-between;align-items:center;background:#1e293b;border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px}
 .up button{width:auto;padding:8px 12px;font-size:13px}
 .up button:disabled{background:#475569;color:#94a3b8}
+#resetBtn{background:#334155;color:#fca5a5;margin-top:6px;font-size:13px;padding:10px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -68,6 +71,7 @@ button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;fo
 <div class="barBox">😴 Ngantuk <span id="sleepyTxt">0%</span><div class="track"><div class="fillBar" id="sleepyBar"></div></div></div>
 </div>
 <div id="msg">Loading dunia 3D...</div>
+<div id="daily"></div>
 <div id="game"><div id="bubble"></div><canvas id="minimap" width="132" height="96"></canvas><button id="fsBtn">⛶</button><div id="homeNav">🏠 <span id="homeArrow">⬆</span> <span id="homeDist">0m</span></div></div>
 <div id="controls">
 <div id="joy"><div id="knob"></div></div>
@@ -87,13 +91,59 @@ button{background:#facc15;color:#111;border:0;border-radius:12px;padding:14px;fo
 <div class="up"><span>🌆 Buka Komplek Ketiga (peta lebih luas)</span><button id="upExpand">Rp2jt</button></div>
 <div class="up"><span>🪜 Tangga Pro, kerja lebih cepat</span><button id="up1">Rp300rb</button></div>
 <div class="up"><span>🧑‍🔧 Anak Magang, bantu ngerjain</span><button id="up3">Rp800rb</button></div>
+<button id="resetBtn">🗑️ Hapus Save, mulai dari nol</button>
 </div>
 </div>
 <script>
-var money=0,rep=0,day=1,hour=7,hunger=100,sleepy=0,power=1,magang=false,motor=false,unlocked=false,unlocked2=false;
-var current=null,progress=0,need=0,homeLevel=1;
+var save={};
+try{save=JSON.parse(localStorage.getItem('tukangWifiSave')||'{}')}catch(e){save={}}
+var money=save.money||0,rep=save.rep||0,day=save.day||1,hour=(save.hour!=null?save.hour:7);
+var hunger=(save.hunger!=null?save.hunger:100),sleepy=save.sleepy||0;
+var power=save.power||1,magang=!!save.magang,unlocked=!!save.unlocked,unlocked2=!!save.unlocked2;
+var homeLevel=save.homeLevel||1;
+var installedNames=save.installed||[];
+var motor=false,current=null,progress=0,need=0;
 var miniType=null,miniLeft=0,miniTotal=0,selCable=null,needlePos=0,needleDir=1,zoneStart=40;
 var weather='cerah';
+var daily=save.daily||null;
+function saveGame(){
+try{localStorage.setItem('tukangWifiSave',JSON.stringify({
+money:money,rep:rep,day:day,hour:hour,hunger:hunger,sleepy:sleepy,
+power:power,magang:magang,unlocked:unlocked,unlocked2:unlocked2,homeLevel:homeLevel,daily:daily,
+installed:places.filter(function(p){return p.installed}).map(function(p){return p.name})
+}))}catch(e){}
+}
+setInterval(saveGame,3000);
+function newDaily(){
+daily={
+orders:{target:3+Math.floor(Math.random()*3),done:0,label:'Selesaikan order'},
+packages:{target:1+Math.floor(Math.random()*2),done:0,label:'Antar paket warga'},
+eat:{target:1,done:0,label:'Makan di Warung Ipah'},
+bonus:300,claimed:false
+};
+renderDaily();
+}
+function renderDaily(){
+if(!daily)return;
+function line(k,icon){
+var t=daily[k],ok=t.done>=t.target;
+return (ok?'✅':'⬜')+' '+icon+' '+t.label+' ('+Math.min(t.done,t.target)+'/'+t.target+')';
+}
+document.getElementById('daily').innerHTML='<b>📋 Tugas Harian</b> - bonus '+fmt(daily.bonus)+'<br>'+
+line('orders','🔧')+'<br>'+line('packages','📦')+'<br>'+line('eat','🍗')+
+(daily.claimed?'<br>🎉 Bonus udah diambil!':'');
+}
+function dailyProgress(k){
+if(!daily||daily.claimed)return;
+daily[k].done++;
+renderDaily();
+if(daily.orders.done>=daily.orders.target&&daily.packages.done>=daily.packages.target&&daily.eat.done>=daily.eat.target){
+daily.claimed=true;money+=daily.bonus;rep+=2;
+msg('🎉 Tugas harian beres semua! Bonus '+fmt(daily.bonus)+' masuk!');
+renderDaily();render();saveGame();
+}
+}
+if(!daily)newDaily();
 function fmt(m){return m>=1000?'Rp'+(m/1000)+'jt':'Rp'+m+'rb'}
 function msg(t){document.getElementById('msg').textContent=t}
 function render(){
@@ -208,6 +258,7 @@ var places=[
 {name:'Pak Lurah Baru',x:90,z:24,lock2:1},{name:'Mbak Sinta',x:107,z:24,lock2:1},
 {name:'Apartemen Anggrek',x:126,z:25,big:1,type:'apart',lock2:1}
 ];
+places.forEach(function(p){p.installed=installedNames.indexOf(p.name)>=0});
 function buildHouse(p,i){
 var g=new THREE.Group();g.position.set(p.x,0,p.z);scene.add(g);
 var style=i%4;
@@ -269,6 +320,14 @@ if(Math.abs(wx)<1.5&&wy<3.6)continue;
 cube(1.5,1.4,0.18,0x9fdcff,wx,wy,d/2+0.08,g);
 }
 }
+var dish=new THREE.Group();
+cube(0.18,1.6,0.18,0x64748b,0,0.8,0,dish);
+var bowl=new THREE.Mesh(new THREE.ConeGeometry(0.9,0.6,10),mat(0xf8fafc));
+bowl.position.y=1.9;bowl.rotation.x=0.7;dish.add(bowl);
+dish.position.set(w/2-1.2,h+0.4,1.5);
+dish.visible=p.installed;
+g.add(dish);
+p.dish=dish;
 tree(p.x+(p.big?10:6.5),p.z+4,0.9);
 var badge=new THREE.Mesh(new THREE.OctahedronGeometry(1.15),new THREE.MeshBasicMaterial({color:0xfacc15}));
 badge.position.set(p.x,h+5.5,p.z);badge.visible=false;scene.add(badge);
@@ -277,8 +336,10 @@ p.badge=badge;p.badgeY=h+5.5;p.job=null;
 places.forEach(buildHouse);
 var barrier=cube(1,9,105,0x38bdf8,8,4.5,0);
 barrier.material=new THREE.MeshLambertMaterial({color:0x38bdf8,transparent:true,opacity:0.35});
+barrier.visible=!unlocked;
 var barrier2=cube(1,9,105,0xa855f7,74,4.5,0);
 barrier2.material=new THREE.MeshLambertMaterial({color:0xa855f7,transparent:true,opacity:0.35});
+barrier2.visible=!unlocked2;
 var home={x:-52,z:40};
 var homeGroup=new THREE.Group();
 homeGroup.position.set(home.x,0,home.z);homeGroup.rotation.y=Math.PI;scene.add(homeGroup);
@@ -360,8 +421,8 @@ wh.rotation.x=Math.PI/2;wh.position.set(p[0],0.55,p[1]);g.add(wh);
 cars.push({g:g,x:-60+Math.random()*180,z:i%2?-12.8:8.2,dir:i%2?1:-1,speed:0.35+Math.random()*0.25});
 });
 var rainGeo=new THREE.BufferGeometry();
-var rainPos=new Float32Array(600*3);
-for(var r=0;r<600;r++){
+var rainPos=new Float32Array(900*3);
+for(var r=0;r<900;r++){
 rainPos[r*3]=(Math.random()-0.5)*90;
 rainPos[r*3+1]=Math.random()*35;
 rainPos[r*3+2]=(Math.random()-0.5)*70;
@@ -369,43 +430,57 @@ rainPos[r*3+2]=(Math.random()-0.5)*70;
 rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
 var rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0xbfdbfe,size:0.35}));
 rain.visible=false;scene.add(rain);
-setInterval(function(){
-var roll=Math.random();
-weather=roll<0.5?'cerah':(roll<0.75?'mendung':'hujan');
-rain.visible=weather==='hujan';
-msg(weather==='hujan'?'Hujan turun, hati-hati licin 🌧️':(weather==='mendung'?'Mendung nih, mau hujan kayaknya ☁️':'Cuaca cerah lagi ☀️'));
-},45000);
-var jobs=[
-{icon:'📶',title:'Pasang Wi-Fi Baru',desc:'Pasang yang kencang ya mas',clicks:15,reward:150,mini:'cable'},
+var jobsInstalled=[
+{icon:'💸',title:'Ambil Pembayaran',desc:'Tagihan bulanan, semoga nggak ngutang',clicks:4,reward:100,mini:'router'},
+{icon:'🔧',title:'Perawatan Rutin',desc:'Cek kabel dan bersihin router',clicks:8,reward:70,mini:'router'},
+{icon:'🪛',title:'Perbaikan Kabel',desc:'Kabelnya digigit tikus mas',clicks:10,reward:90,mini:'cable'},
 {icon:'🐢',title:'Wi-Fi Lemot',desc:'Lemot banget, yang connect 20 HP',clicks:10,reward:75,mini:'router'},
 {icon:'🔌',title:'Router Mati',desc:'Mati total mas, tolong restart',clicks:6,reward:50,mini:'router'},
-{icon:'💸',title:'Tagih Bulanan',desc:'Semoga nggak ngutang lagi',clicks:4,reward:100,mini:'router'},
 {icon:'🎮',title:'Ping Tinggi',desc:'MAS LAGI RANKED, PING 200',clicks:12,reward:120,mini:'router'},
-{icon:'🕵️',title:'Nyolong Wi-Fi',desc:'Tetangga ketahuan nyolong password',clicks:10,reward:90,mini:'cable'}
+{icon:'🕵️',title:'Nyolong Wi-Fi',desc:'Tetangga ketahuan nyolong password',clicks:10,reward:90,mini:'cable'},
+{icon:'📦',title:'Upgrade Paket',desc:'Mau naik ke paket yang lebih kencang',clicks:8,reward:130,mini:'router'}
 ];
 function canGo(p){return (!p.lock||unlocked)&&(!p.lock2||unlocked2)}
 function spawn(){
 var free=places.filter(function(h){return !h.job&&canGo(h)});
 if(!free.length)return;
 var h=free[Math.floor(Math.random()*free.length)];
-if(h.type==='school')h.job={icon:'🏫',title:'Wi-Fi Satu Sekolah',desc:'Bu guru: buat ujian online mas',clicks:30,reward:400,mini:'cable'};
-else if(h.type==='apart')h.job={icon:'🏢',title:'Wi-Fi Apartemen',desc:'20 unit sekaligus, gas mas',clicks:40,reward:600,mini:'cable'};
-else h.job=jobs[Math.floor(Math.random()*jobs.length)];
+if(!h.installed){
+if(h.type==='school')h.job={icon:'🏫',title:'Pasang Wi-Fi Sekolah',desc:'Bu guru: pasang buat ujian online mas',clicks:30,reward:400,mini:'cable'};
+else if(h.type==='apart')h.job={icon:'🏢',title:'Pasang Wi-Fi Apartemen',desc:'Pasang 20 unit sekaligus, gas mas',clicks:40,reward:600,mini:'cable'};
+else h.job={icon:'📶',title:'Pasang Wi-Fi Baru',desc:'Pasang yang kencang ya mas',clicks:15,reward:150,mini:'cable'};
+}else if(h.big){
+h.job=Math.random()<0.5?
+{icon:'💸',title:'Ambil Pembayaran',desc:'Tagihan bulanan gedung, lumayan gede',clicks:6,reward:350,mini:'router'}:
+{icon:'🔧',title:'Perawatan Rutin',desc:'Perawatan jaringan satu gedung',clicks:20,reward:300,mini:'cable'};
+}else{
+h.job=jobsInstalled[Math.floor(Math.random()*jobsInstalled.length)];
+}
 h.badge.visible=true;
+h.badge.material.color.setHex(h.installed?0x38bdf8:0xfacc15);
 msg('Order baru dari '+h.name+': '+h.job.title+' (cek minimap)');
 }
+setInterval(function(){
+var roll=Math.random();
+weather=roll<0.4?'cerah':(roll<0.65?'mendung':(roll<0.85?'hujan':'badai'));
+rain.visible=(weather==='hujan'||weather==='badai');
+if(weather==='badai'){
+msg('⛈️ BADAI! Banyak kabel putus, order perbaikan meledak, bayaran 2x lipat!');
+spawn();spawn();spawn();spawn();
+}else msg(weather==='hujan'?'Hujan turun, hati-hati licin 🌧️':(weather==='mendung'?'Mendung nih, mau hujan kayaknya ☁️':'Cuaca cerah lagi ☀️'));
+},45000);
 function openJob(h){
 if(!h.job||current===h)return;
 current=h;progress=0;need=h.job.clicks;
 document.getElementById('panel').style.display='block';
 document.getElementById('jobTitle').textContent=h.job.icon+' '+h.job.title+' - '+h.name;
-document.getElementById('jobDesc').textContent=h.job.desc+' | Bayaran '+fmt(h.job.reward);
+document.getElementById('jobDesc').textContent=h.job.desc+' | Bayaran '+fmt(h.job.reward*(weather==='badai'?2:1));
 document.getElementById('fill').style.width='0%';
 startMini(h.job);
 }
 var cableColors=['#ef4444','#eab308','#22c55e','#3b82f6'];
 function startMini(job){
-var special=job.title.indexOf('Pasang')>=0||job.title.indexOf('Sekolah')>=0||job.title.indexOf('Apartemen')>=0;
+var special=job.title.indexOf('Pasang')>=0;
 selCable=null;
 if(!special){
 miniType='tap';miniTotal=job.clicks;miniLeft=job.clicks;
@@ -468,11 +543,20 @@ else if(miniType==='cable'){msg('Bagus, lanjut!');newCable()}
 else{msg('Bagus, lanjut!');newRouter()}
 }
 function finishJob(){
+var pay=current.job.reward*(weather==='badai'?2:1);
+var wasInstall=current.job.title.indexOf('Pasang')>=0;
 if(current.job.icon==='💸'&&Math.random()<0.3)msg(current.name+' ngutang dulu, tanggal muda ya mas');
-else{money+=current.job.reward;rep++;msg('Beres! '+current.name+' bayar '+fmt(current.job.reward))}
+else{
+money+=pay;rep++;
+msg(wasInstall?
+'📶 Wi-Fi '+current.name+' terpasang! Bayar '+fmt(pay)+', selanjutnya tinggal pembayaran dan perawatan':
+'Beres! '+current.name+' bayar '+fmt(pay)+(weather==='badai'?' (bonus badai 2x!)':''));
+}
+if(wasInstall){current.installed=true;if(current.dish)current.dish.visible=true}
 current.job=null;current.badge.visible=false;
 current=null;miniType=null;
-document.getElementById('panel').style.display='none';render();
+document.getElementById('panel').style.display='none';
+dailyProgress('orders');render();saveGame();
 }
 document.getElementById('workBtn').onclick=function(){
 if(!current)return;
@@ -503,16 +587,21 @@ msg(motor?'Naik motor, ngebut!':'Jalan kaki santai');
 };
 document.getElementById('up0').onclick=function(){
 money-=500;unlocked=true;barrier.visible=false;
-msg('Komplek sebelah kebuka! Ada apartemen juga');render();
+msg('Komplek sebelah kebuka! Ada apartemen juga');render();saveGame();
 };
 document.getElementById('upExpand').onclick=function(){
 money-=2000;unlocked2=true;barrier2.visible=false;
-msg('Komplek ketiga kebuka, peta makin luas! 🌆');render();
+msg('Komplek ketiga kebuka, peta makin luas! 🌆');render();saveGame();
 };
-document.getElementById('up1').onclick=function(){money-=300;power=2;msg('Tangga Pro dibeli');render()};
-document.getElementById('up3').onclick=function(){money-=800;magang=true;msg('Anak magang siap bantu');render()};
+document.getElementById('up1').onclick=function(){money-=300;power=2;msg('Tangga Pro dibeli');render();saveGame()};
+document.getElementById('up3').onclick=function(){money-=800;magang=true;msg('Anak magang siap bantu');render();saveGame()};
+document.getElementById('resetBtn').onclick=function(){
+if(confirm('Yakin hapus save? Duit, rumah, upgrade semua hilang')){
+localStorage.removeItem('tukangWifiSave');location.reload();
+}
+};
 setInterval(function(){if(magang&&current&&Math.random()<0.25)miniSuccess()},1500);
-spawn();spawn();setInterval(spawn,3200);
+spawn();spawn();setInterval(function(){spawn();if(weather==='badai')spawn()},3200);
 setInterval(function(){
 hour+=0.08;
 hunger=Math.max(0,hunger-0.55);
@@ -520,7 +609,7 @@ if(hour>=21||hour<5)sleepy=Math.min(100,sleepy+1.6);
 else sleepy=Math.max(0,sleepy-0.8);
 if(hunger===0)msg('Laper banget, makan di Warung Ipah dulu 🍗');
 else if(sleepy>=85)msg('Ngantuk berat, pulang tidur gih 😴 ikuti panah rumah');
-if(hour>=24){hour-=24;day++;msg('Lewat tengah malam, hari ke-'+day)}
+if(hour>=24){hour-=24;day++;newDaily();msg('Lewat tengah malam, hari ke-'+day+', tugas harian baru!')}
 render();
 },1000);
 var actionBtn=document.getElementById('actionBtn'),actionMode=null;
@@ -544,7 +633,7 @@ pressTimer=setTimeout(function(){
 longPressed=true;
 if(actionMode==='home'&&homeLevel<3){
 var cost=homeLevel===1?500:1200;
-if(money>=cost){money-=cost;homeLevel++;buildHome();msg('Rumah naik ke level '+homeLevel+'! 🏠');render()}
+if(money>=cost){money-=cost;homeLevel++;buildHome();msg('Rumah naik ke level '+homeLevel+'! 🏠');render();saveGame()}
 else msg('Duit kurang buat upgrade rumah');
 }
 },700);
@@ -553,13 +642,14 @@ actionBtn.addEventListener('pointerup',function(){
 clearTimeout(pressTimer);
 if(longPressed)return;
 if(actionMode==='eat'){
-if(money>=20){money-=20;hunger=Math.min(100,hunger+60);msg('Makan ayam goreng, kenyang! 🍗');render()}
+if(money>=20){money-=20;hunger=Math.min(100,hunger+60);msg('Makan ayam goreng, kenyang! 🍗');dailyProgress('eat');render();saveGame()}
 else msg('Duit nggak cukup buat makan 😭');
 }else if(actionMode==='home'){
 day++;hour=7;sleepy=0;hunger=Math.max(10,hunger-25);
 places.forEach(function(h){h.job=null;h.badge.visible=false});
 current=null;miniType=null;document.getElementById('panel').style.display='none';
-msg('Tidur nyenyak, bangun hari ke-'+day+' jam 7 pagi ☀️');render();
+newDaily();
+msg('Tidur nyenyak, bangun hari ke-'+day+', tugas harian baru 📋');render();saveGame();
 }
 });
 function resolveBox(cx,cz,hw,hd){
@@ -620,7 +710,7 @@ mm.fillRect(mx(-4),0,6,96);mm.fillRect(mx(70),0,6,96);
 mm.strokeStyle='rgba(74,222,128,.8)';mm.beginPath();
 mm.moveTo(mx(hx),mz(hz));mm.lineTo(mx(home.x),mz(home.z));mm.stroke();
 places.forEach(function(p){
-mm.fillStyle=p.job?'#facc15':'rgba(255,255,255,.55)';
+mm.fillStyle=p.job?(p.installed?'#38bdf8':'#facc15'):(p.installed?'rgba(56,189,248,.6)':'rgba(255,255,255,.55)');
 mm.fillRect(mx(p.x)-2,mz(p.z)-2,4,4);
 });
 mm.fillStyle='#22c55e';mm.fillRect(mx(home.x)-3,mz(home.z)-3,6,6);
@@ -628,12 +718,12 @@ if(quest){mm.fillStyle='#4ade80';mm.beginPath();mm.arc(mx(quest.target.x),mz(que
 mm.fillStyle='#fff';mm.strokeStyle='#111';
 mm.beginPath();mm.arc(mx(hx),mz(hz),4,0,7);mm.fill();mm.stroke();
 }
-var clock=0,frame=0;
-var dayCol=new THREE.Color(0x87ceeb),nightCol=new THREE.Color(0x0b1026),duskCol=new THREE.Color(0xf59e6b),cloudCol=new THREE.Color(0x94a3b8);
+var clock=0,frame=0,flash=0;
+var dayCol=new THREE.Color(0x87ceeb),nightCol=new THREE.Color(0x0b1026),duskCol=new THREE.Color(0xf59e6b),cloudCol=new THREE.Color(0x94a3b8),stormCol=new THREE.Color(0x475569);
 function animate(){
 requestAnimationFrame(animate);
 clock+=0.05;frame++;
-var sp=(motor?0.55:0.22)*(hunger<=0?0.55:1)*(sleepy>=85?0.6:1)*(weather==='hujan'?0.85:1);
+var sp=(motor?0.55:0.22)*(hunger<=0?0.55:1)*(sleepy>=85?0.6:1)*((weather==='hujan'||weather==='badai')?0.85:1);
 if(vx||vy){
 hx+=vx*sp;hz+=vy*sp;walkT+=motor?0.1:0.35;
 hero.rotation.y=Math.atan2(vx,vy);
@@ -660,16 +750,20 @@ var sunAmt=Math.max(0,Math.sin((hour-6)/12*Math.PI));
 var sky=nightCol.clone();
 if(sunAmt>0.25)sky=dayCol.clone();
 else if(sunAmt>0.02)sky=duskCol.clone();
-if(weather!=='cerah'&&sunAmt>0.25)sky=cloudCol.clone();
+if(weather==='badai'&&sunAmt>0.02)sky=stormCol.clone();
+else if(weather!=='cerah'&&sunAmt>0.25)sky=cloudCol.clone();
+if(weather==='badai'&&Math.random()<0.006)flash=3;
+if(flash>0){sky=new THREE.Color(0xf8fafc);flash--}
 scene.background.copy(sky);scene.fog.color.copy(sky);
-sun.intensity=0.08+sunAmt*(weather==='cerah'?0.7:0.35);
-hemi.intensity=0.32+sunAmt*0.65;
+sun.intensity=0.08+sunAmt*(weather==='cerah'?0.7:0.3);
+hemi.intensity=0.32+sunAmt*0.65+(flash>0?0.8:0);
 sun.position.set(hx+40,70,hz+25);sun.target.position.set(hx,0,hz);sun.target.updateMatrixWorld();
 if(rain.visible){
 rain.position.set(hx,0,hz);
 var pos=rainGeo.attributes.position;
-for(var i=0;i<600;i++){
-var y=pos.getY(i)-0.9;
+var fall=weather==='badai'?1.6:0.9;
+for(var i=0;i<900;i++){
+var y=pos.getY(i)-fall;
 if(y<0)y=35;
 pos.setY(i,y);
 }
@@ -707,7 +801,8 @@ questMarker.position.y=9+Math.sin(clock*3)*0.7;
 if(Math.abs(hx-quest.target.x)<3.2&&hz>quest.target.z+5&&hz<quest.target.z+11){
 money+=quest.reward;rep++;
 msg('Paket sampai di '+quest.target.name+'! Dapat '+fmt(quest.reward)+' dan reputasi ⭐');
-quest=null;questMarker.visible=false;render();
+quest=null;questMarker.visible=false;
+dailyProgress('packages');render();saveGame();
 }
 }
 cars.forEach(function(car){
@@ -744,7 +839,9 @@ renderer.render(scene,camera);
 }
 camera.position.set(0,42,72);
 animate();
-msg('Bar kenyang dan ngantuk siap, ikuti panah hijau buat pulang ke rumah');
+renderDaily();
+var totalInstalled=places.filter(function(p){return p.installed}).length;
+msg(totalInstalled?'Pelanggan terpasang: '+totalInstalled+' rumah 📶 sisanya tinggal pembayaran dan perawatan':'Pasang Wi-Fi di rumah warga, sekali pasang selamanya jadi pelanggan 📶');
 render();
 </script>
 </body>
